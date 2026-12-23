@@ -1,0 +1,86 @@
+# The user documentation at https://docs.ketacs.dev, built from docs/ by
+# Zensical, which reads the configuration format of MkDocs.
+site_name: Ketacs
+site_url: https://docs.ketacs.dev/
+site_description: Kotlin scripting for JetBrains IDEs, the Emacs way.
+repo_url: https://github.com/ketacs/ketacs
+repo_name: ketacs/ketacs
+edit_uri: edit/main/docs/
+copyright: Documentation under the Apache License 2.0
+# Links name the file (install.html), so the built site also works when it is
+# opened from disk. The offline plugin does the same for the search.
+use_directory_urls: false
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - Authoring guide: authoring.md
+  - 0.4 beta: beta.md
+
+theme:
+  name: material
+  logo: assets/ketacs.svg
+  favicon: assets/ketacs.svg
+  # System fonts, so a visit makes no request to Google Fonts.
+  font: false
+  features:
+    - content.action.edit
+    - content.code.copy
+    - navigation.footer
+    - navigation.tabs
+    - navigation.top
+    - search.highlight
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme)"
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-auto
+        name: Switch to the light theme
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to the dark theme
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Follow the system theme
+
+extra:
+  homepage: https://ketacs.dev
+  generator: false
+
+extra_css:
+  - assets/site.css
+
+plugins:
+  - search
+  - offline
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - tables
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+
+# With zensical build --strict a broken link or anchor fails the build.
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+  links:
+    not_found: warn
+    anchors: warn
+    absolute_links: warn
+    unrecognized_links: warn

@@ -1,0 +1,3 @@
+# The tool that builds the documentation site, see CONTRIBUTING.md. Look at
+# the pages after changing the version: it is not at 1.0 yet.
+zensical==0.1.7

@@ -1,0 +1,4 @@
+# The built documentation site
+/site/
+/.cache/
+/.venv/

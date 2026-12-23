@@ -1,0 +1,46 @@
+/* The colours of the Ketacs icon. */
+:root {
+  --md-primary-fg-color: #301363;
+  --md-primary-fg-color--light: #4a2190;
+  --md-primary-fg-color--dark: #200746;
+  --md-primary-bg-color: #ffffff;
+  --md-primary-bg-color--light: #e4c6fa;
+}
+
+[data-md-color-scheme="default"] {
+  --md-accent-fg-color: #8a2df4;
+  --md-typeset-a-color: #6d1fc7;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 265;
+  --md-accent-fg-color: #d8a7fc;
+  --md-typeset-a-color: #c48bfd;
+}
+
+/* The minibuffer screenshot sits on the page like the bottom of the IDE. */
+.md-typeset .minibuffer {
+  display: block;
+  width: 100%;
+  border: 1px solid #43454a;
+  border-radius: 6px;
+}
+
+/* On a phone it keeps its real size and shows the left side. */
+@media (max-width: 720px) {
+  .md-typeset .minibuffer {
+    height: 205px;
+    object-fit: cover;
+    object-position: left;
+  }
+}
+
+/* The theme greys out the second button as if it were disabled. */
+.md-typeset .md-button:not(.md-button--primary) {
+  color: var(--md-typeset-a-color);
+}
+
+/* A table wider than a phone scrolls by itself, not the whole page. */
+.md-typeset table:not([class]) code {
+  white-space: nowrap;
+}

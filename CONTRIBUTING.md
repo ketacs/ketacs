@@ -29,6 +29,24 @@ Do not copy or translate code from GNU Emacs or its packages. They are under
 the GPL, which does not fit the license of this library. Writing a command
 that behaves like the one in Emacs is fine.
 
+## Changing the documentation
+
+The pages of [docs.ketacs.dev](https://docs.ketacs.dev) are the Markdown
+files in `docs/`. For a small correction, use the edit button on the page.
+To see a larger change before you send it:
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-docs.txt
+.venv/bin/zensical build --strict
+```
+
+Then open `site/index.html` in your browser. While you are writing,
+`zensical serve` is handier: it shows every change as soon as you save it.
+
+A new page also needs a line under `nav` in `mkdocs.yml`. Every pull request
+is checked with `zensical build --strict`, which refuses broken links.
+
 ## What happens to a pull request
 
 This repository is where the library is developed. An accepted pull request

@@ -36,3 +36,7 @@ part. Changes to the files here are welcome as pull requests, see
 Copyright 2026 Pieter Pareit and contributors. Licensed under the
 [Apache License 2.0](LICENSE). The license does not cover the name Ketacs:
 a changed version needs a name of its own.
+
+Ketacs is an independent project. It is not affiliated with or endorsed by
+JetBrains or Google. JetBrains and IntelliJ IDEA are trademarks of JetBrains
+s.r.o. Android Studio is a trademark of Google LLC.

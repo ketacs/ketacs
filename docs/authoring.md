@@ -498,9 +498,12 @@ Run `describe-key` to learn which command a key sequence runs without running it
 A mode binds keys only where it applies. Declare it with `mode` and one or more selectors, and bind inside its scope:
 
 ```kotlin
-command("mode-probe") { message("mode-probe ran") }
+command("count-words") {
+    val words = documentText().split(Regex("\\s+")).count { it.isNotEmpty() }
+    message("$words words")
+}
 mode("txt-mode", whenExtension = "txt") {
-    bind("C-c m", "mode-probe")
+    bind("C-c w", "count-words")
 }
 ```
 
@@ -515,9 +518,15 @@ The three selectors match the invocation that starts a key press: `whenLanguage`
 A hook runs your code when something happens in the IDE. Register hooks in a script init loads, for example one under `hooks/` (any script a command can live in works):
 
 ```kotlin
-onProjectOpened("greet-project") { message("Opened $projectName") }
-onFileOpened("note-file") { message("Opened $fileName") }
-onAfterSave("note-save") { message("Saved $filePath") }
+onProjectOpened("greet-project") {
+    message("Opened $projectName")
+}
+onFileOpened("note-file") {
+    message("Opened $fileName")
+}
+onAfterSave("note-save") {
+    message("Saved $filePath")
+}
 ```
 
 | Function | Runs | Receiver offers |
@@ -557,12 +566,9 @@ reports AltGr as Ctrl+Alt, and the key handler accepts that combination, so
 types its characters (`Option+P` is `π`), and `Alt+P` and `Alt+N` keep their
 prompt-history meaning without inserting the character the same press types.
 
-The UI check runs IntelliJ IDEA on Linux
-X11 on a private Xvfb display. It verifies that ordinary editing is
-unaffected while bindings are active, that modal dialogs are never captured
-and end a pending prefix, and that a pending prefix times out. Verified:
-IntelliJ IDEA and Android Studio on Linux X11 with the `us` layout. The AltGr
-and Option behaviour is covered by unit tests that simulate both platforms;
-Windows and macOS are not verified on a real machine, and other layouts such
-as AZERTY, IdeaVim and Wayland remain unverified. The check's Xvfb keeps its
-`us` keymap, so layouts need another test setup.
+Key bindings do not work inside modal dialogs, and opening one cancels a
+pending prefix.
+
+Ketacs is tested in IntelliJ IDEA and Android Studio on Linux X11 with a US
+keyboard layout. Windows, macOS, Wayland, other layouts such as AZERTY, and
+IdeaVim are not tested yet.

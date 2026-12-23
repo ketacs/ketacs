@@ -1,0 +1,197 @@
+Ketacs tutorial
+
+Welcome
+=======
+
+Ketacs is an Emacs style M-x for your IDE. It adds a keyboard-first
+command palette, a single namespace for the IDE's actions and your own
+commands, and it lets you define commands in Kotlin scripts. This file
+walks you through the palette, the built-in help commands, the scopes,
+key bindings, the configuration script and your own commands.
+
+Each step below starts with a box. Do what the step says and the box
+ticks itself. Come back to this file at any time with M-x tutorial or
+from the Help menu. While the file is open, the command focuses it;
+after you closed it, the command opens a fresh copy.
+
+M-x means Alt+X. Press it and the command palette opens above the input
+line. M-x only works once scripts are enabled, because init.kts binds
+the key with this line:
+
+    bind("M-x", "execute-command", shadow = true)
+
+shadow = true lets this binding win over the IDE's own Alt+X in the IDE
+windows without changing your IDE keymap. Enable scripts from the
+welcome balloon with its Enable scripts button, or open Tools > Ketacs:
+Execute Command and run enable-scripts. Both ask you to trust the
+script root. Answer y and Ketacs creates the root, the init script and
+the M-x binding, and runs the init.
+
+[ ] 1. Enable scripts, then press Alt+X: the palette opens.
+
+The palette
+===========
+
+The palette lists commands above the input line. Type part of a name and
+the list narrows as you type: names that start with your query rank
+first, then the other matches, and an exact match wins. With an empty
+query, your recent successful commands lead the list.
+
+Move through the list with Up and Down, or with Ctrl+P and Ctrl+N;
+Shift+Tab also moves up. Page Up and Page Down move by a screenful. Tab
+completes the input to the unique row or to the common prefix of the
+matches, and otherwise selects the next row. Enter runs the selected
+row. F1 describes the selected row without running it. Escape or Ctrl+G
+cancels the palette.
+
+[ ] 2. Open the palette and run any command from it.
+
+Asking for help
+===============
+
+Two built-ins answer the question "what does this do?". describe-command
+asks for a command name and shows its description, id, aliases, source,
+shortcuts, load status and availability. describe-key captures key
+strokes and echoes the command the sequence runs, without running it.
+
+[ ] 3. Run describe-command, type describe-key and press Enter.
+[ ] 4. Run describe-key and press Alt+X.
+
+Pressing F1 on a palette row shows the same details as describe-command.
+
+Repeating yourself
+==================
+
+The recent successful commands at the top of the palette are the ones
+you reach for most. command-history opens a browsable list of your
+recent invocations; selecting a row runs that command again. While the
+palette is open, Alt+P and Alt+N walk your successful history into the
+input.
+
+[ ] 5. Run command-history.
+
+Your commands and the IDE's
+===========================
+
+The palette has three scopes, and the prompt shows which one is active.
+M-x lists your commands: the built-ins and your scripts. Press Alt+X
+again to cycle the scope: M-x ide lists the IDE actions, and M-x all
+lists both. In the M-x scope, a query that also matches IDE actions
+shows a hint row below the list: how many actions match and that Alt+X
+shows them.
+
+You can also jump straight to the IDE view by typing the prefix ide: in
+front of a name, for example ide:Find Action. The palette switches to
+the IDE view at once. The M-x ide scope lists only the actions available
+where you opened the palette, and an IDE action runs against the editor
+and selection you had when you opened it, so it acts on what was in
+front of you.
+
+[ ] 6. Cycle the scope to M-x all.
+[ ] 7. Type ide: in front of an IDE action name and press Enter.
+
+Keys
+====
+
+Your scripts can bind keys to commands. bind("C-c t", "todo") binds
+C-c t to the command todo; put the line in init.kts and run
+reload-scripts. In the notation, C- is Control, M- is Alt, S- is Shift
+and D- is Command on macOS; named keys include RET, TAB, ESC, SPC, DEL,
+the arrow keys and F1 to F24. list-keybindings shows the table of the
+bindings your scripts published.
+
+[ ] 8. Run list-keybindings.
+
+Your configuration
+==================
+
+init.kts is the only script Ketacs runs by itself. Everything else runs
+because init.kts asks for it. open-config creates init.kts when it is
+missing and opens it in the editor. Read its comments: they explain
+load, use and bind.
+
+[ ] 9. Run open-config.
+
+Your first command
+==================
+
+In init.kts, add this line:
+
+    load("lib/")
+
+It loads every .kts file under lib/, in path order. Now create the file
+lib/hello.kts next to init.kts with exactly this content:
+
+    command("hello") {
+        message("Hello")
+    }
+
+Save both files and run reload-scripts. The echo area reports Loaded
+hello. Run hello from the palette and the message "Hello" appears.
+
+[ ] 10. Run hello.
+
+Features
+========
+
+Built-in features stay off until init.kts turns them on with use. The
+generated init turns on two:
+
+    use(createCommand) {
+        folder = "commands/"
+    }
+
+    use(copyExample)
+
+create-command writes new commands into commands/, and the folder loads
+with the file. copy-example copies a bundled example script into
+commands/. Inside the braces you can write enabled = false to keep the
+feature off without deleting the line, folder to choose where the
+feature writes, bind for keys that exist only while the feature is on,
+and after(otherFeature) to use this feature only when the other one is
+used.
+
+Try it: change use(copyExample) to use(copyExample) { enabled = false },
+save, run reload-scripts, and copy-example is gone from the palette.
+Change it back to use(copyExample), save and reload, and copy-example
+returns.
+
+[ ] 11. Disable copy-example, then bring it back.
+
+Project scripts in a repository
+===============================
+
+Scripts that live in your project repository never run until you
+approve them. Run approve-project-scripts to inspect the snapshot and
+answer the confirmation; the approved commands join your palette. Run
+revoke-project-scripts to revoke the approval and remove the project
+commands. Approving runs scripts with your IDE user's permissions, so
+only approve scripts you know.
+
+Where next
+==========
+
+[ ] 12. Run open-docs.
+
+open-docs opens the Ketacs documentation in your browser. Run
+describe-command on any command to learn more, and run tutorial again
+whenever you want this file back.
+
+The standard library
+====================
+
+The generated init turns on use(standardCommands): a bundled library
+of commands written as scripts, like save-buffer, kill-line and
+goto-line. describe-command shows which library file a command comes
+from. Run copy-std to copy one library command into commands/ and
+change it your way; delete the copy and the library version comes
+back. The library also covers regions and search: yank pastes, and
+query-replace replaces match by match. use(emacsKeys) in init.kts
+binds the Emacs keys of the library, like C-x C-s for save-buffer
+and M-g g for goto-line. Those keys win over the IDE's own keys, and
+your IDE keymap does not change. Try goto-line now: it asks for a
+line number and moves the caret to it.
+
+[ ] 13. Run goto-line.
+
+That is all.

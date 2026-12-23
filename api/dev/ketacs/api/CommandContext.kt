@@ -1,0 +1,472 @@
+package dev.ketacs.api
+
+import java.nio.file.Path
+
+/**
+ * The receiver of a command body while it runs.
+ *
+ * Implementations are provided by the host; a script must not implement or
+ * subclass this interface.
+ *
+ * ## Prompts and cancellation
+ *
+ * The `readString`, `readChoice`, `readInt` and `confirm` helpers ask the
+ * user for input in the minibuffer line. Every prompt suspends the calling
+ * coroutine instead of blocking the UI thread, and a command can issue
+ * several prompts in sequence. Only one prompt is open per project at a
+ * time; a command that prompts while another command's prompt is open fails
+ * with a [CommandAbortException].
+ *
+ * Escape or Ctrl+G during a prompt cancels the whole command: the suspended
+ * call throws [CancellationException] and the coroutine is cancelled, the
+ * prompt closes, focus returns to the component the command was invoked
+ * from and nothing is echoed. Cancellation is not an ordinary failure: a
+ * body that catches [Exception] must let it propagate — rethrow it or stop
+ * the body — because a cancelled command must not keep running or report
+ * its cancellation as a result.
+ *
+ * A `withTimeout` of the body that runs out cancels only its own block. When
+ * the body lets it propagate, the command is reported as failed.
+ */
+interface CommandContext {
+    /**
+     * Immutable snapshot of the project that initiated the invocation, or
+     * `null` when no project was open. The snapshot is a portable value; it
+     * does not retain the native project object. It is frozen when the
+     * invocation is captured, before the minibuffer opens, and every frame
+     * of the invocation reuses the same value.
+     */
+    val project: ProjectInfo?
+
+    /**
+     * Immutable snapshot of the file the initiating editor showed, or `null`
+     * when the invocation had no editor or the editor showed no file. The
+     * snapshot is a portable value; it does not retain the native file. It
+     * is frozen when the invocation is captured, so a file renamed
+     * afterwards still appears under its captured name.
+     */
+    val file: FileInfo?
+
+    /** Whether the invocation captured an editor. */
+    val hasEditor: Boolean
+
+    /**
+     * The primary selection captured at invocation as text, or `null` when
+     * no selection was active. It is a snapshot: later editor changes are
+     * not reflected in it, and editor mutations work against the invocation's
+     * own tracked selection instead.
+     */
+    val selection: String?
+
+    /** The argument supplied for this command invocation, or `null` when omitted. */
+    val argument: String?
+
+    /**
+     * The universal argument this command was invoked with, or `null` when no
+     * universal argument was given. Only a command that declared
+     * `acceptsPrefixArgument = true` ever runs with one.
+     */
+    val prefixArgument: Int?
+        get() = null
+
+    /**
+     * Runs another registered command in this command's invocation and
+     * returns when it is done. For a built-in that is when its prompt ends;
+     * cancelling that prompt cancels this command too. A command that
+     * replaces a built-in runs the original as `builtin:<name>`. A built-in
+     * ignores [argument].
+     */
+    suspend fun execute(name: String, argument: String? = null)
+
+    /** Dispatches a native IDE action against the initiating context. */
+    suspend fun executeAction(actionId: String): ActionDispatchResult = ActionDispatchResult.Missing
+
+    /**
+     * Shows [text] to the user as part of the running command.
+     */
+    fun message(text: String)
+
+    /**
+     * Returns a fresh immutable snapshot of the current document text.
+     *
+     * The snapshot is a `String` captured at the moment of the call; later
+     * document changes are not reflected in it. Reading large documents can
+     * be expensive.
+     *
+     * @throws CommandAbortException when the command has no editor, the
+     *   editor was disposed or the project closed, the editor shows more
+     *   than one caret, or the document changed since the command started.
+     */
+    suspend fun documentText(): String
+
+    /**
+     * Inserts [text] into the current document as one undo step.
+     *
+     * When a selection is active at the invocation's tracked target, the
+     * selection is replaced by [text]; otherwise [text] is inserted at the
+     * tracked caret. After the call the caret sits after the inserted text
+     * and no selection is active.
+     *
+     * @throws CommandAbortException when the command has no editor, the
+     *   editor was disposed or the project closed, the editor shows more
+     *   than one caret, the document changed since the command started, or
+     *   the document is read-only.
+     */
+    suspend fun insert(text: String)
+
+    /**
+     * Replaces the document range `[startOffset, endOffset)` with [text] as
+     * one undo step. After the call the caret sits after the replaced text
+     * and no selection is active.
+     *
+     * Offsets are UTF-16 code unit offsets into the document, the same units
+     * the platform editor uses.
+     *
+     * @throws CommandAbortException when the bounds are invalid (`startOffset`
+     *   or `endOffset` negative, `startOffset` after `endOffset`, or
+     *   `endOffset` past the end of the document), when the command has no
+     *   editor, the editor was disposed or the project closed, the editor
+     *   shows more than one caret, the document changed since the command
+     *   started, or the document is read-only.
+     */
+    suspend fun replaceRange(startOffset: Int, endOffset: Int, text: String)
+
+    /**
+     * Replaces the tracked primary selection with [text] as one undo step.
+     * After the call the caret sits after the inserted text and no selection
+     * is active.
+     *
+     * @throws CommandAbortException when no selection is active at the
+     *   invocation's tracked target, or when any of the conditions of
+     *   [insert] apply.
+     */
+    suspend fun replaceSelection(text: String)
+
+    /**
+     * Moves the primary caret to the UTF-16 document offset [offset], clears
+     * any selection and scrolls the editor to the caret. The offset must lie
+     * within the document bounds. This works in a read-only document too.
+     *
+     * @throws CommandAbortException when the bounds are invalid, or when any
+     *   of the conditions of [documentText] apply.
+     */
+    suspend fun moveCaret(offset: Int)
+
+    /**
+     * Returns a fresh immutable snapshot of the logical line that contains
+     * the tracked primary caret, without its line terminator. Reading large
+     * documents can be expensive.
+     *
+     * @throws CommandAbortException when the invocation captured no caret,
+     *   or when any of the conditions of [documentText] apply.
+     */
+    suspend fun currentLine(): String
+
+    /**
+     * The offset of the primary caret in the current document, read without
+     * changing anything. Throws like [documentText] when there is no editor.
+     *
+     * The default throws because the interface itself has no editor to read
+     * from; every host implementation overrides it.
+     *
+     * @throws CommandAbortException when the invocation captured no caret,
+     *   or when any of the conditions of [documentText] apply.
+     */
+    suspend fun caretOffset(): Int = throw CommandAbortException("No editor")
+
+    /**
+     * Groups the synchronous editor operations of [block] into one named
+     * undo command. [block] runs against an [EditorEditScope] inside a
+     * single write action; it cannot suspend and must not outlive the call.
+     *
+     * If [block] throws after partial edits, the edits made before the
+     * failure are retained in the document and can be undone as the single
+     * group: grouping is not a transaction rollback. The invocation's tracked
+     * target is then left stale, so later mutations in the same command fail
+     * safely instead of editing ambiguous positions.
+     *
+     * @throws CommandAbortException when the command has no editor or any of
+     *   the conditions of [insert] apply; a failure thrown by [block] itself
+     *   propagates unchanged.
+     */
+    suspend fun edit(label: String, block: EditorEditScope.() -> Unit)
+
+    /**
+     * Edits at every caret of the initiating editor as one undo step.
+     *
+     * The [block] runs once per caret, in document order, and only records
+     * operations: every run sees the document as it was when this call
+     * started, through its [EditorCaretScope]. Only when every run returned
+     * are the recorded operations applied, from the last caret to the first
+     * so earlier offsets stay valid, in one write command named
+     * `Ketacs: <label>`, which makes the whole group a single undo step.
+     *
+     * The application is all or nothing: an exception in any run, a
+     * cancellation before the apply, or a changed target (the document
+     * stamp, the caret count or any caret or selection moved since the
+     * invocation) applies nothing and aborts with the usual friendly
+     * message. Each caret takes at most one operation; a second one aborts.
+     * One caret is a valid case, so a command works the same with and
+     * without multiple carets.
+     *
+     * @throws CommandAbortException when the command has no editor, the
+     *   editor was disposed or the project closed, the invocation captured
+     *   no caret, the document changed since the command started, the caret
+     *   count or any caret or selection changed since the invocation, the
+     *   document is read-only, or a recorded operation was rejected.
+     * @throws UnsupportedOperationException when the host does not support
+     *   multi-caret editing.
+     */
+    suspend fun editEachCaret(label: String, block: EditorCaretScope.() -> Unit) {
+        throw UnsupportedOperationException("editEachCaret is not supported by this context")
+    }
+
+    /**
+     * Asks the user for one line of text in the minibuffer, showing [prompt]
+     * in front of the input, and suspends until the answer arrives.
+     *
+     * Enter on blank input returns [default] when one is given; otherwise it
+     * returns the input as typed when [allowEmpty] is true, and keeps the
+     * prompt open with `[Input required]` feedback when it is false.
+     * [validate] runs on submission with non-blank typed text: a non-null
+     * return value is the user-facing reason and keeps the prompt open with
+     * `[<reason>]` feedback, while `null` accepts the text as typed.
+     *
+     * [completions] are advisory candidate rows, matched and ranked like
+     * `readChoice` labels; Tab completes like the palette, and Enter takes
+     * the selected row when the typed text matches it by the ranking rules,
+     * otherwise the typed text as is, because free text that matches no row
+     * is always accepted. [history] names an argument history: Alt+P and
+     * Alt+N browse earlier answers given under the same key, newest first,
+     * and every accepted answer is recorded under it; blank answers and
+     * cancelled prompts are not recorded. Answers are kept per key, at most
+     * 50 per key, and a duplicate answer moves to the front.
+     *
+     * F1 while the prompt is open shows [help] in the command details
+     * dialog; without [help] it shows the running command's own details.
+     * The prompt stays open and keeps its input either way.
+     *
+     * Escape or Ctrl+G cancels the command: this call throws
+     * [CancellationException] and the coroutine is cancelled; the cancellation
+     * must propagate (see the interface documentation).
+     */
+    suspend fun readString(
+        prompt: String,
+        default: String? = null,
+        allowEmpty: Boolean = true,
+        validate: ((String) -> String?)? = null,
+        completions: List<String> = emptyList(),
+        history: String? = null,
+        help: String? = null,
+    ): String
+
+    /**
+     * Asks for a file system path in the minibuffer, Emacs `read-file-name`
+     * style. The input starts at [initial] or, when null, at the current
+     * file's directory (else the project base path, else `~/`), the home
+     * directory shown as `~/`. Rows are the directory entries completing the
+     * typed name, directories first with a trailing `/`; typing `//` or `~/`
+     * after a path starts over. Tab completes the unique or longest common
+     * entry. Enter on a directory row descends into it and keeps the prompt
+     * open; otherwise Enter returns the typed path, or the selected row when
+     * the typed name is not itself a row. The answer is absolute, with `~`
+     * expanded. The file need not exist.
+     * Escape or Ctrl+G cancels the command (CancellationException).
+     */
+    suspend fun readPath(prompt: String, initial: String? = null): String =
+        readString(prompt)
+
+    /**
+     * Opens the file at the absolute [path] in an editor and focuses it.
+     * Returns false when no such regular file exists.
+     */
+    suspend fun openFile(path: String): Boolean = false
+
+    /**
+     * Asks the user to pick one of [choices] in the minibuffer and suspends
+     * until the answer arrives. The choice labels form the candidate list,
+     * ranked like the command palette but matched on labels only; Enter takes
+     * the selected row, and free text that matches no label keeps the prompt
+     * open with `[No match]` feedback. Blank input takes [default].
+     *
+     * The prompt definition is validated before prompting: duplicate labels,
+     * an empty [choices] list, or a [default] that matches no choice value or
+     * more than one throw [IllegalArgumentException].
+     *
+     * F1 while the prompt is open shows [help] in the command details
+     * dialog; without [help] it shows the running command's own details.
+     * The prompt stays open and keeps its input either way.
+     *
+     * Escape or Ctrl+G cancels the command: this call throws
+     * [CancellationException] and the coroutine is cancelled; the cancellation
+     * must propagate (see the interface documentation).
+     */
+    suspend fun <T> readChoice(
+        prompt: String,
+        choices: List<Choice<T>>,
+        default: T? = null,
+        help: String? = null,
+    ): T
+
+    /**
+     * Asks the user for a whole number in the minibuffer and suspends until
+     * the answer arrives. The input must parse as an `Int` within
+     * `[min, max]`: invalid or out-of-range input keeps the prompt open with
+     * `[Enter a whole number]` or `[Enter a number from <min> to <max>]`
+     * feedback. Blank input takes [default] when one is given.
+     *
+     * F1 while the prompt is open shows [help] in the command details
+     * dialog; without [help] it shows the running command's own details.
+     * The prompt stays open and keeps its input either way.
+     *
+     * Escape or Ctrl+G cancels the command: this call throws
+     * [CancellationException] and the coroutine is cancelled; the cancellation
+     * must propagate (see the interface documentation).
+     */
+    suspend fun readInt(
+        prompt: String,
+        default: Int? = null,
+        min: Int = Int.MIN_VALUE,
+        max: Int = Int.MAX_VALUE,
+        help: String? = null,
+    ): Int
+
+    /**
+     * Asks the user a yes-or-no question in the minibuffer as Emacs `y-or-n`:
+     * the prompt text is shown with ` (y or n) ` behind it and the call
+     * suspends until the answer arrives. `y` answers true, `n` answers false
+     * and Enter takes [default]; any other input is ignored and keeps the
+     * prompt open.
+     *
+     * F1 while the prompt is open shows [help] in the command details
+     * dialog; without [help] it shows the running command's own details.
+     * The prompt stays open and keeps its input either way.
+     *
+     * Escape or Ctrl+G cancels the command: this call throws
+     * [CancellationException] and the coroutine is cancelled; the cancellation
+     * must propagate (see the interface documentation).
+     */
+    suspend fun confirm(prompt: String, default: Boolean = false, help: String? = null): Boolean
+}
+
+/**
+ * Immutable snapshot of the project that initiated a command invocation.
+ *
+ * @property name the project name shown to the user.
+ * @property basePath the project base directory, or `null` when the project
+ *   has none.
+ */
+data class ProjectInfo(val name: String, val basePath: Path?)
+
+/**
+ * Immutable snapshot of the file the initiating editor showed.
+ *
+ * @property name the file name shown to the user.
+ * @property path the file path as a string.
+ * @property languageId the identifier of the file's language, or `null`
+ *   when it is unknown.
+ */
+data class FileInfo(val name: String, val path: String, val languageId: String?)
+
+/**
+ * The synchronous editor operations offered inside [CommandContext.edit].
+ *
+ * The scope is valid only while the `edit` block runs on the thread that
+ * runs it: every property and function throws [IllegalStateException] once
+ * the callback returned or threw, or when touched from another thread than
+ * the one running the callback. Operations never suspend and run inside the
+ * group's single write action; offsets and ranges are UTF-16 code unit
+ * offsets into the document, the same units the platform editor uses. An
+ * operation the host rejects throws [CommandAbortException].
+ */
+interface EditorEditScope {
+    /** A fresh immutable snapshot of the current document text. */
+    val documentText: String
+
+    /** The current primary caret offset. */
+    val caretOffset: Int
+
+    /** The current primary selection as text, or `null` when none is active. */
+    val selection: String?
+
+    /**
+     * Replaces the tracked selection when one is active, otherwise inserts
+     * [text] at the caret.
+     */
+    fun insert(text: String)
+
+    /**
+     * Replaces the tracked primary selection with [text].
+     *
+     * @throws CommandAbortException when no selection is active.
+     */
+    fun replaceSelection(text: String)
+
+    /**
+     * Replaces the document range `[startOffset, endOffset)` with [text].
+     *
+     * @throws CommandAbortException when the bounds are invalid.
+     */
+    fun replaceRange(startOffset: Int, endOffset: Int, text: String)
+
+    /**
+     * Moves the primary caret to [offset] and clears the selection.
+     *
+     * @throws CommandAbortException when the offset lies outside the
+     *   document.
+     */
+    fun moveCaret(offset: Int)
+}
+
+/**
+ * The per-caret view offered inside a [CommandContext.editEachCaret] block.
+ *
+ * The block runs once per caret, in document order, and only records
+ * operations: every property is a snapshot of the state when
+ * [CommandContext.editEachCaret] started, and [insert] and
+ * [replaceSelection] only record what the caret should do. The recorded
+ * operations are applied afterwards, from the last caret to the first, in
+ * one write command named `Ketacs: <label>`, a single undo step, all or
+ * nothing: an exception in any run or a changed target applies nothing.
+ */
+interface EditorCaretScope {
+    /** The document text as it was when `editEachCaret` started. */
+    val documentText: String
+
+    /** This caret's offset in that document. */
+    val caretOffset: Int
+
+    /** This caret's selection as text, or `null` when it has none. */
+    val selection: String?
+
+    /** This caret's run order, 0 based, in document order. */
+    val index: Int
+
+    /** The number of carets `editEachCaret` runs for. */
+    val caretCount: Int
+
+    /**
+     * Records an insertion of [text] at this caret: it replaces the caret's
+     * selection when it has one, and inserts at the caret otherwise.
+     *
+     * @throws CommandAbortException when the caret already recorded an
+     *   operation.
+     */
+    fun insert(text: String)
+
+    /**
+     * Records replacing this caret's selection with [text].
+     *
+     * @throws CommandAbortException when this caret has no selection, or
+     *   when the caret already recorded an operation.
+     */
+    fun replaceSelection(text: String)
+}
+
+/** Result of dispatching a native IDE action. */
+sealed interface ActionDispatchResult {
+    /** The action was dispatched. */ data object Dispatched : ActionDispatchResult
+    /** No action is registered under this ID. */ data object Missing : ActionDispatchResult
+    /** The action exists but is unavailable in this context. */ data class Unavailable(val reason: String) : ActionDispatchResult
+    /** Dispatch failed. */ data class Failed(val reason: String) : ActionDispatchResult
+}

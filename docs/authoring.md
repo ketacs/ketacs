@@ -1,0 +1,568 @@
+# Authoring Ketacs commands
+
+## Quickstart
+
+1. On the first run, the Ketacs balloon offers **Enable scripts**: answer the trust question with `y`. The generated `init.kts` binds **M-x** (Alt+X) to Ketacs, so the palette opens with **Alt+X** from that moment. You can also open **Tools → Execute Command**.
+2. Run `create-command`. On first use, review the directory in the prompt and answer `y` if you trust its contents.
+3. Enter `insert-todo` and an optional description. Ketacs opens `commands/insert-todo.kts` with the caret in the body.
+4. Replace the generated `message` call with `insert("TODO: ")` and save. Wait for **Loaded insert-todo**.
+5. Focus a writable editor and run `insert-todo` from the palette. The insertion is undoable with the IDE's normal Undo command.
+
+Use `edit-command` to return to a loaded script. Use `describe-command` to see its ID, description, aliases, source, requirements, shortcuts, load status, generation and contextual availability. Built-ins and IDE actions show identifying information when selected in `edit-command`. Use `describe-key` to learn which command a key sequence runs: the prompt captures your strokes and echoes the command it runs, with its description, without running it.
+
+Run `tutorial` to open the Ketacs tutorial: a practice document of thirteen steps that tick themselves as you do them, covering the palette, help and history, the scope cycle, key bindings, the init script, your first command, features and the standard library. Come back to it at any time with `tutorial`; while the document is open the command focuses it, and after you closed it the command opens a fresh copy.
+
+Run `open-config` to open the root's `init.kts`. Only this file runs by itself. Ketacs creates the init on explicit use after approval, and the first-run balloon's `Open init script` action opens it without enabling anything; it explains the model in comments, binds M-x and turns on the default features:
+
+```kotlin
+// M-x (Alt+X) opens the Ketacs minibuffer. shadow = true lets this key
+// win over the IDE's own Alt+X in the IDE windows; your IDE keymap is
+// not changed. Pick another key by editing "M-x", or give Alt+X back to
+// the IDE by deleting this line or writing shadow = false.
+bind("M-x", "execute-command", shadow = true)
+
+// create-command writes new commands into this folder, and the folder
+// loads with this file.
+use(createCommand) {
+    folder = "commands/"
+}
+
+// copy-example copies a bundled example into its folder (commands/ by default).
+use(copyExample)
+
+// The standard library: save-buffer, revert-buffer and more, written as
+// scripts you can read with describe-command and copy.
+use(standardCommands)
+```
+
+Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include a greeting prompt, selection uppercasing and an ordered format-and-save action chain. Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
+
+## Script trust and portability
+
+**Kotlin scripts run with your IDE user's permissions.** Top-level Kotlin executes during loading, and a command's body executes on invocation. Review the entire root before approving it, including files synchronized or edited by someone else. Ketacs does not automatically run scripts from project repositories.
+
+The default root is `ketacs/` under the IDE configuration directory. Choose another directory under **Settings → Tools → Ketacs**. Changing the directory retires the active script layer, and `enable-scripts` asks you to approve the new canonical path. Trust is local to the IDE profile. To move your configuration, copy `init.kts` and the folders it loads, select the destination in settings and approve it in each IDE profile that should use it.
+
+Auto-reload is on by default for an approved root. It uses saved files, including supported external editor saves, atomic replacements, renames and edits from another IDE instance sharing the root. Give external changes a few seconds to appear. Each IDE instance compiles and publishes its own command layer. Coordinate edits to the same file with the editor's normal conflict handling. Use `disable-scripts` to retire the script layer, or set `-Dketacs.safeMode=true` in the IDE's custom VM options and restart for recovery.
+
+## Loading files
+
+`init.kts` is the entry point of the global root. It can ask for other files with `load`:
+
+```kotlin
+load("lib/")
+load("lib/helpers.kts")
+```
+
+`load("lib/")` loads every `.kts` file of the folder, recursively, in path order; `load("x.kts")` loads one file. Paths are relative to the script root and must stay inside it. A call only records the load plan: after init ran, each file is compiled and evaluated on its own, in the order of the calls, so a broken file only breaks itself. A refused path, one that leaves the root or does not exist, produces an error diagnostic naming the path and the other loads continue. Loading the same file twice counts once. `load` loads, it does not import: loaded files do not share declarations.
+
+Only `init.kts` runs by itself. Only `load` calls in `init.kts` are followed for now; a `load` call in any other file is recorded and ignored. Files anywhere under the root, including under `commands/` and `hooks/`, run when init loads them or when init turns on a feature that loads its folder; the generated init turns on `create-command` and `copy-example`, so `commands/` loads.
+
+## Features
+
+Built-in commands beyond the always-on core are features, and they exist only after `init.kts` turns them on with `use`:
+
+```kotlin
+use(createCommand)
+use(copyExample)
+use(copyExample) { enabled = false }
+```
+
+A feature writes new files into a folder and init loads that folder too, so a file the feature creates runs after it is saved. `folder` sets the folder and defaults to `commands/`:
+
+```kotlin
+use(createCommand) {
+    folder = "commands/"
+}
+```
+
+### Replacing a built-in
+
+Define a command with the name of a built-in in a global script and yours takes its place, as in Emacs. The keys bound to that name run your command. Delete the command and reload, and the built-in comes back. The original stays reachable as `builtin:<name>`, on a key or inside your command, so you can do something before or after it:
+
+```kotlin
+command("isearch-forward", "Search, then say where the search ended") {
+    execute("builtin:isearch-forward")
+    message("Search ended at ${caretOffset()}")
+}
+bind("C-c s", "builtin:isearch-forward")
+```
+
+`execute` returns when the built-in is done: at once when it asks nothing, otherwise when its prompt closes. Cancelling that prompt with Escape stops your command too. When the user picks a command in a prompt such as `apropos-command`, your command goes on without waiting for the picked one. Only your command enters the history. Without the `builtin:` prefix the name means your own command, and that call is refused as recursive.
+
+The diagnostics note the replacement once, and `describe-command` shows it in the source line.
+
+These built-ins cannot be replaced, so a broken script can always be repaired: `execute-command`, `universal-argument`, `open-config`, `show-diagnostics`, `clear-script-cache`, `enable-scripts`, `disable-scripts`, `reload-scripts`, `approve-project-scripts` and `revoke-project-scripts`. Project scripts cannot replace any built-in: a project command with such a name is reachable only as `project:<name>`.
+
+### Keys and extra commands of a feature
+
+A feature can also bind keys inside its `use` block, and those bindings live only while the feature is used: disabling the feature or removing the `use` removes the bindings too.
+
+```kotlin
+use(createCommand) { bind("C-c n", "create-command") }
+```
+
+A feature can also be used only when another feature is used too: `after` records that condition. When the other feature is not used, or its `enabled` keyword is `false`, the feature is skipped and init reports a warning on its `use` line.
+
+```kotlin
+use(createCommand)
+use(copyExample) { after(createCommand) }
+```
+
+A feature can also register commands through `config`. The block runs once the features settle, only when the feature is used, and against init's own script scope:
+
+```kotlin
+use(createCommand) {
+    config {
+        command("new-note", "creates a new note") { }
+    }
+}
+```
+
+Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `reload-scripts`, `show-diagnostics`, `open-config`, `enable-scripts`, `disable-scripts`, `tutorial` and `open-docs`.
+
+## Standard library
+
+The standard library is a set of commands bundled with the plugin, written as ordinary Kotlin scripts. `init.kts` turns it on with:
+
+```kotlin
+use(standardCommands)
+```
+
+The generated `init.kts` already contains this line, so the library commands join the palette once scripts are enabled. A library command keeps its name when you copy it (see below), and every name in the tables below is a real command of the bundled files, in load order.
+
+### `std/files.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `save-buffer` | Save the current file | C-x C-s |
+| `revert-buffer` | Reload the file from disk | |
+| `save-some-buffers` | Save all modified files | C-x s |
+| `kill-this-buffer` | Close the current editor tab | |
+| `find-file` | Open a file by path, or create it | C-x C-f |
+| `write-file` | Save the current file under a new name | C-x C-w |
+
+### `std/windows.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `other-window` | Move to the next editor split | C-x o |
+| `split-window-below` | Split the editor below | C-x 2 |
+| `split-window-right` | Split the editor on the right | C-x 3 |
+| `delete-window` | Close the current editor split | C-x 0 |
+| `delete-other-windows` | Close every other editor split | C-x 1 |
+
+### `std/navigation.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `beginning-of-buffer` | Move to the start of the file | M-S-, (M-<) |
+| `end-of-buffer` | Move to the end of the file | M-S-. (M->) |
+| `recenter` | Scroll so the caret line is centered | C-l |
+| `mark-whole-buffer` | Select the whole file | C-x h |
+| `back-to-indentation` | Move to the first nonblank character of the line | M-m |
+| `goto-line` | Go to a line number | M-g g |
+| `goto-char` | Go to a character position | M-g c |
+
+### `std/editing.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `undo` | Undo the last change | C-x u |
+| `join-line` | Join the next line onto this one | M-S-6 (M-^) |
+| `duplicate-line` | Duplicate the line or selection | |
+| `kill-whole-line` | Cut the current line to the clipboard | C-S-BACKSPACE |
+| `kill-line` | Cut to the end of the line | C-k |
+| `kill-word` | Cut to the end of the word | M-d |
+| `backward-kill-word` | Cut back to the start of the word | M-BACKSPACE |
+| `dabbrev-expand` | Complete the word from the words in the open files, and try the next one on every further call | M-/ |
+| `transpose-lines` | Swap this line with the line above | C-x C-t |
+| `upcase-word` | Uppercase the next word | M-u |
+| `downcase-word` | Lowercase the next word | M-l |
+| `capitalize-word` | Capitalize the next word | M-c |
+| `just-one-space` | Replace the spaces around the caret with one space | M-SPC |
+
+### `std/region.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `set-mark-command` | Start or stop a selection that follows the caret | C-SPC |
+| `exchange-point-and-mark` | Jump to the other end of the selection | C-x C-x |
+| `kill-region` | Cut the selection to the clipboard | C-w |
+| `kill-ring-save` | Copy the selection to the clipboard | M-w |
+| `yank` | Paste from the clipboard | C-y |
+| `yank-pop` | Paste from the clipboard history | M-y |
+
+### `std/code.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `goto-definition` | Jump to the definition at point | M-. |
+| `find-references` | Find the usages of the symbol at point | M-S-/ (M-?) |
+| `rename-symbol` | Rename the symbol at point everywhere | |
+| `format-buffer` | Reformat the current file | |
+| `comment-dwim` | Comment or uncomment the line | M-; |
+
+### `std/search.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `occur` | List the lines that contain a text and jump to one | M-s o |
+| `query-replace` | Replace text match by match, asking each time | M-S-5 (M-%) |
+
+The Emacs key column comes from `std/emacs-keys.kts` and is empty where the library binds no key.
+
+With `use(standardCommands)` on, these interactive built-ins join the palette too:
+
+- `isearch-forward` and `isearch-backward` search the editor as you type: C-s and C-r step to the next or previous match, a failing search wraps on the next step, Enter keeps the caret and Escape returns it to where the search started.
+- `switch-to-buffer` and `kill-buffer` pick from the files open in editors, most recently used first.
+- `recentf-open` picks from the files the project had open lately, also the closed ones. It has no Emacs key, as in Emacs itself.
+- `copy-std` copies one library command into your commands folder.
+- `where-is` shows the keys that run a command.
+- `apropos-command` lists the commands whose name or description contains a word.
+- `describe-mode` shows which Ketacs modes are active for the current editor.
+- `eval-expression` asks for Kotlin code, runs it once as the body of a command and shows the value of the last expression, so `documentText().length` shows the size of the file and `insert("x")` edits it. It needs enabled scripts, and the first use takes longer because it starts the compiler. The compile caches do not keep the code, but the prompt history does. A command that executes it does not wait for it.
+- `repeat` runs the last command that succeeded again. A command that asks for input asks again. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
+
+`find-file` comes from the standard library as a script command instead of a
+built-in: it reads a path, opens the file when it exists and creates a missing
+one after a y-or-n question.
+
+### Reading and changing library commands
+
+`describe-command` on a library command shows `Standard library (std/<file>)` as its source, naming the bundled file it comes from. `copy-std` opens a picker over the library commands and copies the one you choose into your commands folder as a new file. Your copy wins over the library version while it exists: edit it, save it and the loaded command is yours. Delete the copy and reload, and the library version comes back.
+
+### `use(emacsKeys)`
+
+`use(emacsKeys)` turns on the Emacs keys of the library, from `std/emacs-keys.kts`: the keys in the tables above, M-g M-g for `goto-line`, and these for built-ins:
+
+| Built-in | Emacs key |
+|---|---|
+| `isearch-forward`, `isearch-backward` | C-s, C-r |
+| `switch-to-buffer`, `kill-buffer` | C-x b, C-x k |
+| `describe-key`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h w, C-h a, C-h m |
+| `universal-argument`, `repeat` | C-u, C-x z |
+| `eval-expression` | M-S-; (M-:), and M-: where the colon has its own key, as on AZERTY |
+
+A key is named by what it types without Shift on a us layout: the letters, the digits and `, . / ; ' [ ] \ = ` and the backquote. The colon is also a key, for layouts such as AZERTY that type it without Shift. A shifted character is written as S- and its key, so M-% is `M-S-5` and M-< is `M-S-,`. On another layout those keys may be elsewhere. The minus key has no name, because `-` separates the modifiers. Moving by character, word and line (C-f, C-n, M-f and so on) is left to your IDE keymap. Some desktops keep Alt+Space, so M-SPC may not arrive. Every binding is written with `shadow = true`, so the bound key wins over the IDE's own binding of the same keystroke in the IDE windows; your IDE keymap does not change. The generated `init.kts` carries the line commented out; remove the `//` to turn the keys on.
+
+## Compiled script cache
+
+Ketacs remembers what it compiled: a successful script compile is cached in memory for the session and, through the persistent cache, on disk across IDE restarts, so an unchanged script publishes its commands again without the Kotlin compiler starting. The disk cache lives in the IDE system directory under `ketacs/script-cache/v1`, never in your script root or a project. It holds at most 256 entries and 64 MiB; when it is full, the least recently used entries go first.
+
+Every entry is keyed by the exact source bytes, the script's path relative to the root, the compile classpath and the compiler. Edit the script, move it, change the classpath or upgrade the IDE, and the entry misses and recompiles. A corrupt, truncated or outdated entry counts as a miss and is removed, so a damaged cache can only cost a recompile, never a wrong command, and the trust approval of a script is never replaced by the existence of a cache entry.
+
+The **Reuse compiled script results across IDE restarts** setting under **Settings → Tools → Ketacs** switches the disk cache off, and Ketacs then compiles every script it loads. `clear-script-cache` empties both the in-memory and the disk cache; sources and loaded commands stay untouched.
+
+## Project scripts
+
+A project can contribute Ketacs commands from `.ketacs/` below the project root: `init.kts` loads first, then the files init asks for with `load` in call order, then the `.kts` files under `commands/`, then the `.kts` files under `hooks/`, each directory in path order. A project init may call `load("lib/")` to load every `.kts` file of a folder and `load("x.kts")` to load one file; paths are relative to `.ketacs/` and must stay inside it. Files in other folders stay inert unless init loads them. `use(...)` is refused in project scripts: a `use` call in any project file fails the whole project layer with a diagnostic. Project code runs only while all of these conditions hold, and they are checked at every load:
+
+1. **Allow project scripts** is on in the Ketacs settings. Project scripts run with your IDE user's permissions, so this setting is the master decision.
+2. The global scripts are enabled and safe mode is off.
+3. The IDE reports the project as trusted.
+4. You approved the exact snapshot with `approve-project-scripts`, and the snapshot has no problems: a symlinked root, a file left out for size or a read error, or too many files refuse the whole snapshot, so a partial snapshot is never trusted. The snapshot covers the whole `.ketacs/` tree, including the folders init may load, so everything that runs comes from the approved snapshot and no file is ever read from disk outside it.
+
+### Approval
+
+`approve-project-scripts` reads a fresh snapshot, shows its state and the diff of added, changed and removed files, and asks for the inline `y`/`n` confirmation. `y` approves exactly the manifest of the snapshot that was shown and reloads the project layer from that same snapshot. If a file changes on disk between showing the snapshot and answering `y`, the reload sees the changed state and publishes nothing; run the command again after the changes. When the setting is off, the project is not IDE-trusted or the project has no scripts, the command explains why and approves nothing.
+
+Project commands are reachable as `project:<name>` and, while their name is unique, by bare name in that project. A project command named like a global command loses the bare name: the global command keeps winning, and the project command stays reachable as `project:<name>`. Project key bindings follow the same rule: the effective table is the global bindings first plus the project bindings, so a project bind on a globally bound sequence becomes a problem in the diagnostics view and global behavior never changes when you enter a repository, while a project bind on a free sequence works in that project's frames only.
+
+### What invalidates an approval
+
+Editing, adding, renaming or deleting any file in `.ketacs/` invalidates the approval. Ketacs watches the directory, unpublishes the project layer at once and echoes one warning; nothing is ever auto-approved and there is no per-file last-good fallback for project scripts: a compile failure in one file unpublishes the whole project layer and its failures go to the diagnostics view. Re-run `approve-project-scripts` to load the new version.
+
+### Revocation
+
+`revoke-project-scripts` removes the approval record, unpublishes the project layer and removes the project's key bindings; the commands and bindings are gone immediately. A project command invocation that is still running when the layer is unpublished is not stopped halfway and runs to completion, because Ketacs does not forcibly stop arbitrary JVM code; `disable-scripts` cancels every running script invocation, and safe mode (`-Dketacs.safeMode=true`) prevents scripts from evaluating at startup.
+
+Turning **Allow project scripts** off in the settings also unpublishes the layer of every open project, and keeps the approvals. After you turn it on again, `reload-scripts` loads the approved scripts. A load that is still running when you revoke the approval, turn the setting off or disable the scripts stops before the code of the next script.
+
+### Trust is local
+
+Approval records live in the IDE configuration directory in their own file, never in the project, and they are excluded from settings sync. Cloning or copying a repository never carries trust: every IDE profile approves a project separately, and a copied `.ketacs/` directory changes nothing until someone approves it.
+
+## Editing scripts in the IDE
+
+Ketacs registers its script definition with the bundled Kotlin plugin whenever that plugin is present; IntelliJ IDEA and Android Studio both bundle it. The registration ships as an optional plugin part, so an IDE without the Kotlin plugin loads Ketacs unchanged and keeps the full runtime support.
+
+With the Kotlin plugin installed, the IDE reads a `.kts` file below the global script root or a project's `.ketacs/` folder as a Ketacs script through the supported script definition route: the `ScriptScope` receiver is implicit, `dev.ketacs.api.*` is imported by default, and `command`, the `CommandContext` helpers and their KDoc resolve in the editor. The definition describes the same compilation contract the runtime uses and is loaded from the plugin's `lib/compiler/` and `lib/script-classpath/` jars, so the editor route and the isolated runtime compiler stay independent of each other.
+
+What works:
+
+- `.kts` files in the Ketacs folders open as Kotlin scripts. The Ketacs DSL resolves, and a call to something the DSL does not have is highlighted as an error.
+- Every other `.kts` file, such as `build.gradle.kts`, keeps its own script definition: Ketacs claims only the files in its folders.
+- The editor reads the script root once at IDE start, so after you choose another root in the settings, restart the IDE for the editor to follow it.
+- This also works for scripts outside a project's source roots, such as the global script root.
+- Right after a script opens, the IDE prepares its script configuration in the background. Highlighting appears once that is done, usually within seconds.
+
+What does not work:
+
+- The editor's analysis does not replace the runtime compiler. The compiler inside Ketacs stays the authority: a script the editor accepts can still be rejected at load time, and the Ketacs diagnostics tool window shows the compiler's verdict.
+- IDEs without the Kotlin plugin get no Ketacs-aware editor support at all.
+
+## DSL reference
+
+A script may register several commands with `command(name, description = "") { … }`. Names use lowercase ASCII kebab-case, start with a letter, allow digits, and are limited to 80 characters. Command bodies are suspend functions with an implicit `CommandContext` receiver.
+
+| API | Use |
+|---|---|
+| `message(text)` | Show a transient message. |
+| `project`, `file`, `hasEditor`, `selection`, `argument`, `prefixArgument` | Read invocation context, any supplied argument and the universal argument. |
+| `readString`, `readInt`, `readChoice`, `confirm` | Prompt in the minibuffer, with optional defaults; `readString` also takes advisory `completions` and an argument `history`, and every prompt takes a `help` text that F1 shows while the prompt is open. Escape or Ctrl+G cancels the command. |
+| `documentText()`, `currentLine()`, `caretOffset()` | Read the active document, the line at the tracked caret or the caret offset. |
+| `insert`, `replaceSelection`, `replaceRange`, `moveCaret` | Edit at the invocation's tracked target or use explicit UTF-16 offsets. |
+| `edit(label) { … }` | Group synchronous editor mutations into one undo step. |
+| `editEachCaret(label) { … }` | Run a block once per caret in document order and apply the recorded edits in one undo step, or nothing. |
+| `execute(name, argument)` | Run another registered command in the same invocation context and wait for it. A built-in is done when its prompt closes, and takes no argument. |
+| `executeAction(actionId)` | Dispatch an IDE action by its ID and inspect the dispatch result. |
+
+```kotlin
+command("insert-heading", description = "Insert a comment heading") {
+    val title = readString("Heading: ", allowEmpty = false)
+    insert("// $title\n")
+}
+```
+
+### Aliases
+
+`alias(name, target, description = "")` registers an ordinary script command named `name` whose body runs `target` with the argument of the invocation. A `target` that starts with `ide:` dispatches the native IDE action whose id is the part after the prefix; any other target runs the registered command named by it. The target is resolved when the alias runs, so a missing or unavailable target is reported then, not when the script loads. Aliases appear in the `M-x` view like any other script command.
+
+```kotlin
+alias("reformat", "ide:ReformatCode")
+```
+
+### Multi-caret editing
+
+`editEachCaret(label) { … }` runs its block once per caret, in document order,
+and only records edits: every run sees the document as it was when the call
+started, through `documentText`, `caretOffset`, `selection`, `index` and
+`caretCount`. `insert(text)` replaces the caret's selection when it has one
+and inserts at the caret otherwise; `replaceSelection(text)` needs a
+selection. Only when every run returned are the recorded edits applied, from
+the last caret to the first, in one write command named `Ketacs: <label>`,
+so the whole group is a single undo step. The application is all or nothing:
+an exception in any run, a cancellation, or a caret, selection or document
+changed since the invocation applies nothing. Each caret takes at most one
+edit, and one caret is a valid case, so a command works the same with and
+without multiple carets. The single-caret helpers keep rejecting multiple
+carets.
+
+```kotlin
+command("uppercase-carets", description = "Uppercase every caret's selection") {
+    editEachCaret("Uppercase selections") {
+        val selected = selection
+        if (selected != null) replaceSelection(selected.uppercase())
+    }
+}
+```
+
+### Prompt completions and argument history
+
+`readString` takes two optional parameters for the prompt. `completions`
+are advisory candidate rows: they are matched and ranked like `readChoice`
+labels, Tab completes like the palette, and Enter takes the selected row
+when the typed text matches it by the ranking rules, otherwise the typed
+text as is, so free text that matches no row is always accepted. `history`
+names an argument history: Alt+P and Alt+N browse earlier answers given
+under the same key, newest first, and every accepted non-blank answer is
+recorded under it; blank answers and cancelled prompts are not recorded.
+Answers are kept per key, at most 50 per key, and a duplicate answer moves
+to the front. The `clear-history` command clears the argument histories too.
+
+```kotlin
+command("insert-author", description = "Insert an author line") {
+    val name = readString("Name: ", completions = listOf("Ada", "Grace"), history = "authors")
+    insert("// author: $name\n")
+}
+```
+
+Every prompt also takes a `help` text. F1 while the prompt is open shows it in the command details dialog, under the prompt text as its title; without a `help` text, F1 shows the details of the command that runs the prompt, so F1 never leaves a prompt without help. The prompt stays open and keeps its input either way.
+
+### Universal argument
+
+`command` takes an optional `acceptsPrefixArgument` flag that opts the command
+into the universal argument, and the body reads the argument from
+`prefixArgument`:
+
+```kotlin
+command("insert-spaces", description = "Insert spaces at the caret", acceptsPrefixArgument = true) {
+    insert(" ".repeat(prefixArgument ?: 4))
+}
+```
+
+`prefixArgument` is the universal argument the command was invoked with, or
+`null` when none was given. Only a command that declared
+`acceptsPrefixArgument = true` ever runs with one. The `universal-argument`
+built-in gives the next command a numeric argument: it switches the minibuffer
+to a stroke capture prompt that shows `C-u ` and the argument, which starts at
+4. Digits replace the default with an explicit number, a leading `-` negates
+it, Backspace removes the last typed character and the `universal-argument`
+stroke itself multiplies the argument by 4, so `C-u C-u` is 16. Any other
+stroke starts a key sequence, and a complete binding runs its command with the
+argument; Enter opens the command palette on the same invocation. A command
+that did not declare `acceptsPrefixArgument`, a built-in or an IDE action does
+not run and echoes that it takes no prefix argument. Nothing ever repeats.
+
+The built-in has no default key binding. Bind it where you want it, for
+example `bind("C-u", "universal-argument")`. While the argument prompt is open
+it captures every stroke, so `C-u` builds the argument instead of running the
+IDE action your keymap may bind to it.
+
+For signatures, prompt options and editor preconditions, read the KDoc of `ScriptScope` (registration) and `CommandContext` (command bodies) in the IDE: both resolve from any script when the Kotlin plugin is installed.
+
+## Native IDE API (advanced)
+
+For work the portable DSL does not cover, a command body can reach the real
+IntelliJ types through `ide`, which is imported by default like the rest of
+the authoring API. The surface has two calls, both declared in
+`dev.ketacs.nativeapi`:
+
+- `ide.read { … }` runs the block inside a platform read action and returns
+  its value. The block sees `project`, `editor`, `virtualFile` and `psiFile`.
+- `ide.writeCommand("label") { … }` runs the block on the event dispatch
+  thread inside one write command named `Ketacs: label`, which makes the
+  whole block a single undo step.
+
+```kotlin
+command("document-length") {
+    val length = ide.read { editor?.document?.textLength ?: -1 }
+    message("Document length: $length")
+}
+```
+
+**Threading.** Both calls run on the command's background coroutine. A
+`read` block never runs on the event dispatch thread and a `writeCommand`
+block always does; neither block may suspend. The scope and every native
+object it exposes are valid only during the call: touching them after the
+block returned or threw, or from another thread, fails with an
+`IllegalStateException`. A closed or disposed project aborts the call with a
+`CommandAbortException`.
+
+**Restarts.** The platform cancels and restarts a `read` block when a write
+action is pending, so a read block may run more than once and must not have
+side effects. Return a value from `read` and act on it after the call instead
+of editing from inside it.
+
+**No retention.** Do not keep a scope, an `Editor`, a `Document` or any other
+native object past the block that produced it. The invocation may finish and
+the document may be gone by the next one.
+
+**Interplay with the portable helpers.** A native write changes the document
+stamp, so a later portable mutation in the same command, such as `insert`,
+aborts with `The document changed since the command started; run it again`
+instead of editing an ambiguous position. Use the native surface or the
+portable helpers for one command's edits, not both against stale state.
+
+**Compatibility risk.** The core DSL remains the recommended portable
+surface. Native API users assume additional compatibility responsibility:
+the surface exposes real IntelliJ types and no binary compatibility promise
+is made beyond its own signatures, so an IDE upgrade can break a script that
+uses it. Such a break shows as a normal compile or run failure on the next
+load.
+
+```kotlin
+command("upper-document") {
+    ide.writeCommand("upper") {
+        val document = editor?.document ?: return@writeCommand
+        document.setText(document.text.uppercase())
+    }
+}
+```
+
+## Key bindings
+
+Scripts declare key bindings with `bind` and `unbind`, in any script and most naturally in `init.kts`:
+
+```kotlin
+bind("C-c h", "insert-heading")
+bind("C-x C-s", "format-and-save")
+unbind("C-c h")
+```
+
+`C-` is Control, `M-` is Alt/Meta (Option on macOS), `S-` is Shift and `D-` is the platform Command/Meta modifier. A sequence is a whitespace-separated list of at most four strokes; named keys include `RET`, `TAB`, `ESC`, `SPC`, `DEL`, the arrow keys and `F1` to `F24`. The first stroke must carry `C`, `M` or `D`, or be `ESC` or a function key, so ordinary typing is never captured.
+
+Bindings are published with the reload that loads them, in load plan order: init first, then the files init loads in the order of the `load` calls. A sequence that is already bound to another command keeps that earlier binding, and the conflicting `bind` becomes a warning in the diagnostics view located at its file. `unbind` removes a binding from the script layer and never removes a native IDE shortcut. A binding may precede the command it targets.
+
+Run `list-keybindings` to see the result: every binding that applies where you run it, including those of the project scripts and the active modes, as `keys  command  (origin)`, sorted by keys, with a short marker on commands the registry cannot resolve.
+
+**The keys are active.** The first stroke of every published binding is installed as a shortcut on the project frame, and your keymap is never written to. Pressing a first stroke runs a single-stroke binding at once, or, for a longer sequence, echoes the pending prefix such as `C-x …` and collects the next strokes in a temporary dispatcher. The prefix ends on the timeout, on `C-g` or `ESC`, or when the frame loses focus. After the hint delay a pending prefix shows its continuations as a list below the pending line: one row per continuation with the stroke, the command name and its description dimmed when it has one, and `…` for the continuations that need more strokes, ordered by stroke. Pressing `C-h` while a prefix is pending shows the list at once, unless the prefix binds `C-h` itself, which then runs as usual. The list never takes focus and disappears with the prefix.
+
+A first stroke that your keymap already binds to an IDE action is reported in the diagnostics view as `C-x is used by IDE action(s) X, Y; the binding is inactive`, and the binding stays inactive so the IDE shortcut keeps working. `bind` takes a per-binding opt in, `shadow`: `bind("M-x", "execute-command", shadow = true)` installs the binding over the keymap action even when the setting is off, so enabling scripts makes the key open Ketacs at once. When a stroke is installed over keymap owners because of `shadow = true`, Ketacs records one INFO diagnostic `C-x now runs execute-command in Ketacs (was: Copy)` and echoes the same line in the Minibuffer. The IDE keymap itself is not changed: removing the line or setting `shadow = false` gives the key back to the IDE after a reload. Turn on **Allow key bindings to shadow IDE shortcuts** in the Ketacs settings to install every colliding binding anyway; its shortcut then takes precedence over the IDE action. The **Key prefix timeout (ms)** setting, from 500 to 10000, controls how long a pending prefix waits for the next stroke. The **Key prefix hint delay (ms)** setting, from 0 to 10000, controls how long a pending prefix waits before the continuation list appears; 0 shows the list at once.
+
+Run `describe-key` to learn which command a key sequence runs without running it: the prompt captures your strokes and echoes what the sequence runs. A Ketacs binding echoes `<sequence> runs <command>: <description>`, dropping the description part when the command has none. An IDE shortcut echoes `<sequence> runs <action text> (ide:<actionId>): <action description>`, where the text and description are the ones the palette shows for the action, and dropping the description part when the action has none or its description equals the text. A Ketacs binding on a sequence your keymap also binds echoes its Ketacs line followed by ` (shadows ide:<actionId>)`. A sequence that is a prefix, or that starts a two-stroke IDE shortcut of your keymap, waits for more strokes with the key prefix timeout, and a stroke that is both a complete IDE shortcut and the first stroke of another one reports the complete one at once, the shortcut IntelliJ runs. An unbound sequence echoes that it is not bound. After the echo, F1 opens the same details popup `describe-command` shows for the described command, Ketacs or `ide:`, and the echo line keeps its usual lifetime. Escape or Ctrl+G cancels without a trace.
+
+## Context-specific bindings
+
+A mode binds keys only where it applies. Declare it with `mode` and one or more selectors, and bind inside its scope:
+
+```kotlin
+command("mode-probe") { message("mode-probe ran") }
+mode("txt-mode", whenExtension = "txt") {
+    bind("C-c m", "mode-probe")
+}
+```
+
+The three selectors match the invocation that starts a key press: `whenLanguage` matches the language id of the file, such as `kotlin` or `JAVA`, ignoring case; `whenExtension` matches the file extension without a leading dot; and `whenEditor` requires or forbids the invocation to start from an editor. Every selector is optional, but at least one must be given, and a mode without a selector never applies. The first stroke of every mode binding is installed as a shortcut just like a global binding, so the mode works wherever the IDE can deliver the press.
+
+**Precedence.** Where a mode applies, its bindings outrank the project and the global layer: mode over project over global. Outside the mode the key is not bound and the IDE keeps its own action for it, so a mode stroke does nothing outside its mode.
+
+**Ambiguity.** When two active modes bind the same sequence to different commands, or when a binding of one mode is a proper prefix of a binding of another mode, the sequence is ambiguous: Ketacs binds neither it nor its conflicting partners, not even the project or global binding, instead of choosing silently. Pressing the first stroke of such a sequence echoes `C-c t is bound differently by mode-one and mode-two`, and the diagnostics view records one warning per publication.
+
+## Hooks
+
+A hook runs your code when something happens in the IDE. Register hooks in a script init loads, for example one under `hooks/` (any script a command can live in works):
+
+```kotlin
+onProjectOpened("greet-project") { message("Opened $projectName") }
+onFileOpened("note-file") { message("Opened $fileName") }
+onAfterSave("note-save") { message("Saved $filePath") }
+```
+
+| Function | Runs | Receiver offers |
+|---|---|---|
+| `onProjectOpened(id) { }` | after an opened project's scripts are ready | `projectName`, `projectPath`, `message` |
+| `onFileOpened(id) { }` | after the IDE opened a file | `projectName`, `fileName`, `filePath`, `message` |
+| `onAfterSave(id) { }` | after a file is saved | `projectName`, `fileName`, `filePath`, `message` |
+
+The `id` follows the command name rules and must be unique for its event within the script. A hook body may suspend but cannot prompt. Hooks run in the background, so a slow hook never blocks the IDE. Saves that arrive in a burst are collapsed into one run within 300 ms. A hook that fails three times in a row is turned off until its script loads again, and every failure is recorded in the diagnostics view. Reloading a script replaces its hooks, so a hook never runs twice for one event, and disabling scripts removes them all. Project scripts can register hooks too. They only see events of their own project.
+
+## Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| Command missing after saving | Check the selected root, its approval, and auto-reload. Use `reload-scripts` when auto-reload is off. Loadable files end in `.kts`; only the root's `init.kts` runs by itself, and other files run when init loads them. |
+| **Reload failed** and an old command still runs | Open **Ketacs** in the tool-window bar or run `show-diagnostics`. Select the error to open its source and compiler-reported position. Fix the issue and save. A failed edit leaves that file's last working generation active when one exists. |
+| Command name is reserved | The name belongs to a built-in that scripts cannot replace, see [Replacing a built-in](#replacing-a-built-in). Choose another name. |
+| Duplicate command name | Choose a new name or edit the existing command. Check the starter file and other scripts for a second registration. |
+| Editor shows unresolved Ketacs functions | Use the Ketacs tool window to confirm whether the runtime compiler accepted the script. Ketacs-aware resolution needs the IDE's bundled Kotlin plugin; see [Editing scripts in the IDE](#editing-scripts-in-the-ide). |
+| Editor command reports unavailable context | Invoke it from the intended editor. Editor DSL operations require a live editor with one caret, and mutations need a writable document. |
+
+To try broken-script recovery, change `insert("TODO: ")` to `insert(missingValue)` and save. Open the diagnostics entry for `missingValue`, then invoke `insert-todo` from a writable editor to confirm the previous definition remains active. Restore the string literal and save again.
+
+## Compatibility
+
+The primary target is IntelliJ IDEA 2026.2 (build IU-262.8665.258). The secondary target is Android Studio Rabbit 3 (build AI-262.10968.63). The plugin targets IntelliJ Platform 262 and the IDE's Java 25 runtime. It packages the Kotlin compiler and script API, so writing a command requires no Gradle project or separate compiler install. See [Editing scripts in the IDE](#editing-scripts-in-the-ide) for what the Kotlin editor support covers.
+
+**Settings → Tools → Ketacs** also controls the visible candidate count, whether command history persists across restarts, and whether compiler warnings and informational messages appear in diagnostics. Errors remain visible with verbose diagnostics off.
+
+### Keyboard compatibility
+
+Key bindings match the key, not the typed character, so `C-c a` follows the
+letter your layout puts on a key. In the minibuffer input, characters typed
+with the AltGr combination now reach the input on every platform. Windows
+reports AltGr as Ctrl+Alt, and the key handler accepts that combination, so
+`@`, `{`, `[`, `\` and `|` type on AltGr layouts. On macOS the Option key
+types its characters (`Option+P` is `π`), and `Alt+P` and `Alt+N` keep their
+prompt-history meaning without inserting the character the same press types.
+
+The UI check runs IntelliJ IDEA on Linux
+X11 on a private Xvfb display. It verifies that ordinary editing is
+unaffected while bindings are active, that modal dialogs are never captured
+and end a pending prefix, and that a pending prefix times out. Verified:
+IntelliJ IDEA and Android Studio on Linux X11 with the `us` layout. The AltGr
+and Option behaviour is covered by unit tests that simulate both platforms;
+Windows and macOS are not verified on a real machine, and other layouts such
+as AZERTY, IdeaVim and Wayland remain unverified. The check's Xvfb keeps its
+`us` keymap, so layouts need another test setup.

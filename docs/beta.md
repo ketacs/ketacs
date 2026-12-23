@@ -1,0 +1,76 @@
+# Ketacs 0.4 beta
+
+Ketacs adds a keyboard-first command line to JetBrains IDEs and lets you
+write your own commands in Kotlin script files that load without a
+restart. This page is for beta testers: what to try, what is known not to
+work yet, and how to report what you find. [Install Ketacs](install.md)
+first.
+
+## What to try
+
+Start with the [authoring guide](authoring.md). A good first hour:
+
+1. **The palette.** Open it, type part of a name, use the arrows, Enter,
+   Tab completion and F1 on a row. The palette opens on `M-x` and lists
+   Ketacs commands plus the IDE actions you ran recently. Pressing the
+   shortcut that opened the palette again cycles the view through `M-x`,
+   `M-x ide` (every IDE action) and `M-x all`, and typing `ide:` jumps
+   straight to the IDE view.
+   When your query matches IDE actions the view hides, one dim line above
+   the list tells you how many match and which key shows them.
+2. **Your first command.** Run `enable-scripts`, approve the script root,
+   then `create-command`. Only the root's `init.kts` runs by itself, the
+   generated init explains the model in comments and turns on the features,
+   whose folders load with them, so save the file and run the command; edit
+   it and run it again without a restart.
+3. **Prompts.** Write a command that calls `readString`, `readChoice`,
+   `readInt` or `confirm`. Try `completions`, `history` (Alt+P and Alt+N)
+   and `help` (F1 in the prompt).
+4. **Key bindings.** `bind("C-c h", "hello")` in a script. Press `C-c` and
+   wait for the list of continuations. Use `describe-key` and
+   `list-keybindings`.
+5. **Modes.** Bind keys only for one language or file extension with
+   `mode(...)`.
+6. **Hooks.** `onFileOpened`, `onAfterSave` and `onProjectOpened`.
+7. **Multiple carets and the universal argument.** `editEachCaret` edits at
+   every caret as one undo step. Bind `C-u` to `universal-argument` and
+   give a command declared with `acceptsPrefixArgument = true` a number.
+8. **Project scripts.** Put commands in `.ketacs/` of a project and
+   approve them with `approve-project-scripts`.
+9. **The native API.** `ide.read { }` and `ide.writeCommand { }` give a
+   command the real IntelliJ objects when the portable API is not enough.
+
+## Known limitations
+
+- **Platforms.** Windows, macOS and Wayland are not verified yet. Nothing
+  is meant to be Linux only, but no check has run there.
+- **Keyboards.** AZERTY, AltGr layouts and IdeaVim are not verified.
+  The minibuffer types AltGr characters on Windows and Option characters on
+  macOS, and Alt+P and Alt+N keep their history meaning on macOS; unit tests
+  simulate both platforms, but no Windows or macOS machine has run the checks.
+- **Android projects.** Android Studio is verified with a plain project;
+  a project that needs a Gradle sync is not.
+- **Closed projects.** After a project closes, the IDE's shared indexes
+  keep the `Project` object reachable. Ketacs releases its own
+  commands and script classes.
+- **Scripts run with your permissions.** Approve only script roots and
+  project scripts you have read. Approval is local to your IDE profile.
+- **The API can still change** before 1.0. Commands written for the beta
+  may need small edits later; the changes will be listed.
+
+## Reporting problems and ideas
+
+Ketacs sends nothing anywhere: no telemetry, no crash reports, no
+network calls of its own. Feedback comes only from what you choose to
+send.
+
+Write to [support@ketacs.dev](mailto:support@ketacs.dev) and include:
+
+- the IDE name and build (**Help → About**), your OS and window system;
+- what you did, what you expected and what happened;
+- the script, reduced to the smallest version that still shows it;
+- the diagnostics: run `show-diagnostics` and use its **Copy** button. Read
+  it before you send it, because it contains paths from your machine.
+
+Ideas are welcome too. Describe the task you want to do, not only the
+feature you imagine.

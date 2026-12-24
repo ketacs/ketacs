@@ -581,7 +581,7 @@ To try broken-script recovery, change `insert("TODO: ")` to `insert(missingValue
 
 ## Compatibility
 
-The primary target is IntelliJ IDEA 2026.2 (build IU-262.8665.258). The secondary target is Android Studio Rabbit 3 (build AI-262.10968.63). The plugin targets IntelliJ Platform 262 and the IDE's Java 25 runtime. It packages the Kotlin compiler and script API, so writing a command requires no Gradle project or separate compiler install. See [Editing scripts in the IDE](#editing-scripts-in-the-ide) for what the Kotlin editor support covers.
+The primary target is IntelliJ IDEA 2026.2 (build IU-262.8665.258). The secondary target is Android Studio Rabbit 3 (build AI-262.10968.63). The plugin targets IntelliJ Platform 262 and the IDE's Java 25 runtime. Writing a command requires no Gradle project. See [Editing scripts in the IDE](#editing-scripts-in-the-ide) for what the Kotlin editor support covers.
 
 **Settings → Tools → Ketacs** also controls the visible candidate count, whether command history persists across restarts, and whether compiler warnings and informational messages appear in diagnostics. Errors remain visible with verbose diagnostics off.
 

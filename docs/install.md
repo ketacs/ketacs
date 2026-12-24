@@ -1,8 +1,7 @@
 # Installing Ketacs
 
 Ketacs needs an IDE based on IntelliJ Platform 2026.2 (build 262) or later,
-such as IntelliJ IDEA 2026.2. It brings its own Kotlin compiler, so there is
-nothing else to install.
+such as IntelliJ IDEA 2026.2. There is nothing else to install.
 
 ## Install
 

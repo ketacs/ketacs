@@ -2,3 +2,7 @@
 /site/
 /.cache/
 /.venv/
+
+# IDE files
+.idea/
+*.iml

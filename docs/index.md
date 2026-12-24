@@ -30,7 +30,7 @@ insertion is one undo step.
 | see the commands that come with Ketacs | [Standard library](authoring.md#standard-library) |
 | use Emacs keys | [`use(emacsKeys)`](authoring.md#useemacskeys) |
 | bind your own keys | [Key bindings](authoring.md#key-bindings) |
-| run code when a file opens or is saved | [Hooks](authoring.md#hooks) |
+| run code when a file opens, is saved or changes on disk | [Hooks](authoring.md#hooks) |
 | keep commands with a project | [Project scripts](authoring.md#project-scripts) |
 | fix a script that does not load | [Troubleshooting](authoring.md#troubleshooting) |
 | test the beta or report a problem | [Ketacs 0.4 beta](beta.md) |

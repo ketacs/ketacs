@@ -31,7 +31,8 @@ Start with the [authoring guide](authoring.md). A good first hour:
    `list-keybindings`.
 5. **Modes.** Bind keys only for one language or file extension with
    `mode(...)`.
-6. **Hooks.** `onFileOpened`, `onAfterSave` and `onProjectOpened`.
+6. **Hooks.** `onFileOpened`, `onAfterSave`, `onFilesChanged` and
+   `onProjectOpened`.
 7. **Multiple carets and the universal argument.** `editEachCaret` edits at
    every caret as one undo step. Bind `C-u` to `universal-argument` and
    give a command declared with `acceptsPrefixArgument = true` a number.

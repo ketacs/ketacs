@@ -35,7 +35,7 @@ use(copyExample)
 use(standardCommands)
 ```
 
-Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include a greeting prompt, selection uppercasing and an ordered format-and-save action chain. Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
+Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include a greeting prompt, selection uppercasing, an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
 
 ## Script trust and portability
 
@@ -527,15 +527,44 @@ onFileOpened("note-file") {
 onAfterSave("note-save") {
     message("Saved $filePath")
 }
+onFilesChanged("note-change") {
+    message("Changed ${fileNames.joinToString()}")
+}
 ```
 
 | Function | Runs | Receiver offers |
 |---|---|---|
-| `onProjectOpened(id) { }` | after an opened project's scripts are ready | `projectName`, `projectPath`, `message` |
-| `onFileOpened(id) { }` | after the IDE opened a file | `projectName`, `fileName`, `filePath`, `message` |
-| `onAfterSave(id) { }` | after a file is saved | `projectName`, `fileName`, `filePath`, `message` |
+| `onProjectOpened(id) { }` | after an opened project's scripts are ready | `projectName`, `projectPath`, `message`, `executeAction` |
+| `onFileOpened(id) { }` | after the IDE opened a file | `projectName`, `fileName`, `filePath`, `message`, `executeAction` |
+| `onAfterSave(id) { }` | after a file is saved in the IDE | `projectName`, `fileName`, `filePath`, `message`, `executeAction` |
+| `onFilesChanged(id) { }` | after project files changed on disk | `projectName`, `fileNames`, `filePaths`, `message`, `executeAction` |
 
 The `id` follows the command name rules and must be unique for its event within the script. A hook body may suspend but cannot prompt. Hooks run in the background, so a slow hook never blocks the IDE. Saves that arrive in a burst are collapsed into one run within 300 ms. A hook that fails three times in a row is turned off until its script loads again, and every failure is recorded in the diagnostics view. Reloading a script replaces its hooks, so a hook never runs twice for one event, and disabling scripts removes them all. Project scripts can register hooks too. They only see events of their own project.
+
+`onFilesChanged` also sees changes made by other programs, such as a `git checkout`, and the files need not be open. It runs when the IDE notices the change, which is often when you switch back to its window. Changes that arrive together are one run, and `fileNames` and `filePaths` hold all of them. Files outside the project content, such as build output, and deleted files are not reported. Changes made while the hook runs start another run afterwards, so a hook that writes project files on every run keeps starting itself.
+
+`executeAction(actionId)` runs a native IDE action in the project's window and returns the same result as in a command. The action gets the project but no editor or file, so it can't act on the file of the event.
+
+### Example: sync Gradle when a build file changes
+
+```kotlin
+// Android Studio can also sync by itself: look for "Project Sync mode" and
+// "Auto-Sync Projects" in its settings. Try those first.
+onFilesChanged("gradle-auto-sync") {
+    val buildFiles = setOf(
+        "build.gradle.kts",
+        "libs.versions.toml",
+    )
+    if (fileNames.any { it in buildFiles }) {
+        val result = executeAction("Android.SyncProject")
+        if (result != ActionDispatchResult.Dispatched) {
+            message("Gradle sync did not start: $result")
+        }
+    }
+}
+```
+
+Run `copy-example` and pick `gradle-auto-sync` to get this script. It is a hook, so it adds no command to run: it works as soon as it is loaded. A change to both files gives one sync. `Android.SyncProject` is the action of Android Studio, other IDEs need a different action id.
 
 ## Troubleshooting
 

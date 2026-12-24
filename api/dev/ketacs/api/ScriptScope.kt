@@ -192,4 +192,21 @@ interface ScriptScope {
     fun onAfterSave(id: String, body: suspend FileHookContext.() -> Unit) {
         throw UnsupportedOperationException("This scope does not record hooks")
     }
+
+    /**
+     * Registers the hook [id] to run [body] after files of the project
+     * changed on disk, also when another program changed them and when they
+     * are not open in the IDE.
+     *
+     * [body] runs with a [FilesChangedHookContext] as its receiver and cannot
+     * prompt the user. A burst of changes in one project is one run that
+     * sees all changed files. Changes made while the hook runs start another
+     * run afterwards, so a hook that changes project files itself must not
+     * do so on every run. Deleted files are not reported. The id follows the
+     * command name rules and must be unique for this event within the
+     * script. The default implementation throws, as in [bind].
+     */
+    fun onFilesChanged(id: String, body: suspend FilesChangedHookContext.() -> Unit) {
+        throw UnsupportedOperationException("This scope does not record hooks")
+    }
 }

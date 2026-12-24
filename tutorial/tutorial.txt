@@ -93,8 +93,8 @@ front of you.
 Keys
 ====
 
-Your scripts can bind keys to commands. bind("C-c t", "todo") binds
-C-c t to the command todo; put the line in init.kts and run
+Your scripts can bind keys to commands. bind("M-i t", "todo") binds
+M-i t to the command todo; put the line in init.kts and run
 reload-scripts. In the notation, C- is Control, M- is Alt, S- is Shift
 and D- is Command on macOS; named keys include RET, TAB, ESC, SPC, DEL,
 the arrow keys and F1 to F24. list-keybindings shows the table of the

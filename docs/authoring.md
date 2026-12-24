@@ -85,7 +85,7 @@ command("isearch-forward", "Search, then say where the search ended") {
     execute("builtin:isearch-forward")
     message("Search ended at ${caretOffset()}")
 }
-bind("C-c s", "builtin:isearch-forward")
+bind("M-i s", "builtin:isearch-forward")
 ```
 
 `execute` returns when the built-in is done: at once when it asks nothing, otherwise when its prompt closes. Cancelling that prompt with Escape stops your command too. When the user picks a command in a prompt such as `apropos-command`, your command goes on without waiting for the picked one. Only your command enters the history. Without the `builtin:` prefix the name means your own command, and that call is refused as recursive.
@@ -99,7 +99,7 @@ These built-ins cannot be replaced, so a broken script can always be repaired: `
 A feature can also bind keys inside its `use` block, and those bindings live only while the feature is used: disabling the feature or removing the `use` removes the bindings too.
 
 ```kotlin
-use(createCommand) { bind("C-c n", "create-command") }
+use(createCommand) { bind("M-i n", "create-command") }
 ```
 
 A feature can also be used only when another feature is used too: `after` records that condition. When the other feature is not used, or its `enabled` keyword is `false`, the feature is skipped and init reports a warning on its `use` line.
@@ -476,10 +476,12 @@ command("upper-document") {
 Scripts declare key bindings with `bind` and `unbind`, in any script and most naturally in `init.kts`:
 
 ```kotlin
-bind("C-c h", "insert-heading")
-bind("C-x C-s", "format-and-save")
-unbind("C-c h")
+bind("M-i h", "insert-heading")
+bind("M-i C-s", "format-and-save")
+unbind("M-i h")
 ```
+
+The examples start with `M-i` because the default keymap leaves it free. `C-c` and `C-x` are Copy and Cut there, so a binding on them stays inactive unless you add `shadow = true`, and then the key no longer copies or cuts.
 
 `C-` is Control, `M-` is Alt/Meta (Option on macOS), `S-` is Shift and `D-` is the platform Command/Meta modifier. A sequence is a whitespace-separated list of at most four strokes; named keys include `RET`, `TAB`, `ESC`, `SPC`, `DEL`, the arrow keys and `F1` to `F24`. The first stroke must carry `C`, `M` or `D`, or be `ESC` or a function key, so ordinary typing is never captured.
 
@@ -491,7 +493,7 @@ Run `list-keybindings` to see the result: every binding that applies where you r
 
 A first stroke that your keymap already binds to an IDE action is reported in the diagnostics view as `C-x is used by IDE action(s) X, Y; the binding is inactive`, and the binding stays inactive so the IDE shortcut keeps working. `bind` takes a per-binding opt in, `shadow`: `bind("M-x", "execute-command", shadow = true)` installs the binding over the keymap action even when the setting is off, so enabling scripts makes the key open Ketacs at once. When a stroke is installed over keymap owners because of `shadow = true`, Ketacs records one INFO diagnostic `C-x now runs execute-command in Ketacs (was: Copy)`, which you can read in the diagnostics view. The IDE keymap itself is not changed: removing the line or setting `shadow = false` gives the key back to the IDE after a reload. Turn on **Allow key bindings to shadow IDE shortcuts** in the Ketacs settings to install every colliding binding anyway; its shortcut then takes precedence over the IDE action. The **Key prefix timeout (ms)** setting, from 500 to 10000, controls how long a pending prefix waits for the next stroke. The **Key prefix hint delay (ms)** setting, from 0 to 10000, controls how long a pending prefix waits before the continuation list appears; 0 shows the list at once.
 
-Run `describe-key` to learn which command a key sequence runs without running it: the prompt captures your strokes and echoes what the sequence runs. A Ketacs binding echoes `<sequence> runs <command>: <description>`, dropping the description part when the command has none. An IDE shortcut echoes `<sequence> runs <action text> (ide:<actionId>): <action description>`, where the text and description are the ones the palette shows for the action, and dropping the description part when the action has none or its description equals the text. A Ketacs binding on a sequence your keymap also binds echoes its Ketacs line followed by ` (shadows ide:<actionId>)`. A sequence that is a prefix, or that starts a two-stroke IDE shortcut of your keymap, waits for more strokes with the key prefix timeout, and a stroke that is both a complete IDE shortcut and the first stroke of another one reports the complete one at once, the shortcut IntelliJ runs. An unbound sequence echoes that it is not bound. After the echo, F1 opens the same details popup `describe-command` shows for the described command, Ketacs or `ide:`, and the echo line keeps its usual lifetime. Escape or Ctrl+G cancels without a trace.
+Run `describe-key` to learn which command a key sequence runs without running it: the prompt captures your strokes and echoes what the sequence runs. A Ketacs binding echoes `<sequence> runs <command>: <description>`, dropping the description part when the command has none. An IDE shortcut echoes `<sequence> runs <action text> (ide:<actionId>): <action description>`, where the text and description are the ones the palette shows for the action, and dropping the description part when the action has none or its description equals the text. A Ketacs binding on a sequence your keymap also binds echoes its Ketacs line followed by ` (shadows ide:<actionId>)`. A binding that is inactive because the IDE uses its first stroke echoes `<sequence> is bound to <command>, but the binding is inactive: the IDE uses <stroke> for ide:<actionId>`. A sequence that is a prefix, or that starts a two-stroke IDE shortcut of your keymap, waits for more strokes with the key prefix timeout, and a stroke that is both a complete IDE shortcut and the first stroke of another one reports the complete one at once, the shortcut IntelliJ runs. An unbound sequence echoes that it is not bound. After the echo, F1 opens the same details popup `describe-command` shows for the described command, Ketacs or `ide:`, and the echo line keeps its usual lifetime. Escape or Ctrl+G cancels without a trace.
 
 ## Context-specific bindings
 
@@ -503,7 +505,7 @@ command("count-words") {
     message("$words words")
 }
 mode("txt-mode", whenExtension = "txt") {
-    bind("C-c w", "count-words")
+    bind("M-i w", "count-words")
 }
 ```
 

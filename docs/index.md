@@ -15,7 +15,7 @@ files that load when you save them, without a restart.
 command("insert-todo", "Insert a TODO marker") {
     insert("TODO: ")
 }
-bind("C-c t", "insert-todo")
+bind("M-i", "insert-todo")
 ```
 
 Save the file, and `insert-todo` is in the minibuffer and on its key. The

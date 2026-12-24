@@ -26,7 +26,7 @@ Start with the [authoring guide](authoring.md). A good first hour:
 3. **Prompts.** Write a command that calls `readString`, `readChoice`,
    `readInt` or `confirm`. Try `completions`, `history` (Alt+P and Alt+N)
    and `help` (F1 in the prompt).
-4. **Key bindings.** `bind("C-c h", "hello")` in a script. Press `C-c` and
+4. **Key bindings.** `bind("M-i h", "hello")` in a script. Press `M-i` and
    wait for the list of continuations. Use `describe-key` and
    `list-keybindings`.
 5. **Modes.** Bind keys only for one language or file extension with

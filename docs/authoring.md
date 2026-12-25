@@ -2,8 +2,8 @@
 
 ## Quickstart
 
-1. On the first run, the Ketacs balloon offers **Enable scripts**: answer the trust question with `y`. The generated `init.kts` binds **M-x** (Alt+X) to Ketacs, so the palette opens with **Alt+X** from that moment. You can also open **Tools → Execute Command**.
-2. Run `create-command`. On first use, review the directory in the prompt and answer `y` if you trust its contents.
+1. Click the minibuffer, the line at the bottom of the window, and run `open-init`. Answer the trust question with `y`, or with `v` to read `init.kts` before you trust it. The generated `init.kts` binds **M-x** (Alt+X) to Ketacs, so the palette opens with **Alt+X** from that moment. You can also open **Tools → Execute Command**.
+2. Run `create-command`.
 3. Enter `insert-todo` and an optional description. Ketacs opens `commands/insert-todo.kts` with the caret in the body.
 4. Replace the generated `message` call with `insert("TODO: ")` and save. Wait for **Loaded insert-todo**.
 5. Focus a writable editor and run `insert-todo` from the palette. The insertion is undoable with the IDE's normal Undo command.
@@ -12,7 +12,7 @@ Use `edit-command` to return to a loaded script. Use `describe-command` to see i
 
 Run `tutorial` to open the Ketacs tutorial: a practice document of thirteen steps that tick themselves as you do them, covering the palette, help and history, the scope cycle, key bindings, the init script, your first command, features and the standard library. Come back to it at any time with `tutorial`; while the document is open the command focuses it, and after you closed it the command opens a fresh copy.
 
-Run `open-config` to open the root's `init.kts`. Only this file runs by itself. Ketacs creates the init on explicit use after approval, and the first-run balloon's `Open init script` action opens it without enabling anything; it explains the model in comments, binds M-x and turns on the default features:
+Run `open-init` to open the root's `init.kts`. Only this file runs by itself. Ketacs creates the init when you approve the root, or when you answer the trust question with `v`, which opens it without enabling anything; it explains the model in comments, binds M-x and turns on the default features:
 
 ```kotlin
 // M-x (Alt+X) opens the Ketacs minibuffer. shadow = true lets this key
@@ -92,7 +92,7 @@ bind("M-i s", "builtin:isearch-forward")
 
 The diagnostics note the replacement once, and `describe-command` shows it in the source line.
 
-These built-ins cannot be replaced, so a broken script can always be repaired: `execute-command`, `universal-argument`, `open-config`, `show-diagnostics`, `clear-script-cache`, `enable-scripts`, `disable-scripts`, `reload-scripts`, `approve-project-scripts` and `revoke-project-scripts`. Project scripts cannot replace any built-in: a project command with such a name is reachable only as `project:<name>`.
+These built-ins cannot be replaced, so a broken script can always be repaired: `execute-command`, `universal-argument`, `open-init`, `show-diagnostics`, `clear-script-cache`, `enable-scripts`, `disable-scripts`, `reload-scripts`, `approve-project-scripts` and `revoke-project-scripts`. Project scripts cannot replace any built-in: a project command with such a name is reachable only as `project:<name>`.
 
 ### Keys and extra commands of a feature
 
@@ -119,7 +119,7 @@ use(createCommand) {
 }
 ```
 
-Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `reload-scripts`, `show-diagnostics`, `open-config`, `enable-scripts`, `disable-scripts`, `tutorial` and `open-docs`.
+Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `reload-scripts`, `show-diagnostics`, `open-init`, `enable-scripts`, `disable-scripts`, `tutorial` and `open-docs`.
 
 ## Standard library
 

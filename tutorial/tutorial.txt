@@ -3,31 +3,32 @@ Ketacs tutorial
 Welcome
 =======
 
-Ketacs is an Emacs style M-x for your IDE. It adds a keyboard-first
-command palette, a single namespace for the IDE's actions and your own
-commands, and it lets you define commands in Kotlin scripts. This file
-walks you through the palette, the built-in help commands, the scopes,
-key bindings, the configuration script and your own commands.
+Ketacs is the command line at the bottom of your IDE window. It runs
+the IDE's actions and your own commands by name, and it lets you define
+commands in Kotlin scripts. This file walks you through the palette, the
+built-in help commands, the scopes, key bindings, the init script and
+your own commands.
 
 Each step below starts with a box. Do what the step says and the box
-ticks itself. Come back to this file at any time with M-x tutorial or
+ticks itself. Come back to this file at any time by running tutorial or
 from the Help menu. While the file is open, the command focuses it;
 after you closed it, the command opens a fresh copy.
 
-M-x means Alt+X. Press it and the command palette opens above the input
-line. M-x only works once scripts are enabled, because init.kts binds
-the key with this line:
+Click the line at the bottom of the window and the command palette opens
+above it. Type open-init and press Enter. Ketacs asks whether you trust
+your script folder, because scripts run with your IDE's permissions.
+Answer v to read the init script first, or y to create it, open it and
+run it.
+
+[ ] 1. Run open-init and answer y.
+
+From now on there is a faster way in: press Alt+X and the palette opens.
+Emacs calls this key M-x. Your init.kts binds it with this line:
 
     bind("M-x", "execute-command", shadow = true)
 
 shadow = true lets this binding win over the IDE's own Alt+X in the IDE
-windows without changing your IDE keymap. Enable scripts from the
-welcome balloon with its Enable scripts button, or open Tools > Ketacs:
-Execute Command and run enable-scripts. Both ask you to trust the
-script root. Answer y and Ketacs creates the root, the init script and
-the M-x binding, and runs the init.
-
-[ ] 1. Enable scripts, then press Alt+X: the palette opens.
+windows without changing your IDE keymap.
 
 The palette
 ===========
@@ -106,11 +107,11 @@ Your configuration
 ==================
 
 init.kts is the only script Ketacs runs by itself. Everything else runs
-because init.kts asks for it. open-config creates init.kts when it is
-missing and opens it in the editor. Read its comments: they explain
-load, use and bind.
+because init.kts asks for it. open-init brings you back to it, and
+creates it when it is missing. Read its comments: they explain load, use
+and bind. If you ran open-init in step 1, this step is ticked already.
 
-[ ] 9. Run open-config.
+[ ] 9. Run open-init.
 
 Your first command
 ==================

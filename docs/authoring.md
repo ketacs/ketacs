@@ -244,7 +244,18 @@ one after a y-or-n question.
 | `universal-argument`, `repeat` | C-u, C-x z |
 | `eval-expression` | M-S-; (M-:), and M-: where the colon has its own key, as on AZERTY |
 
-A key is named by what it types without Shift on a us layout: the letters, the digits and `, . / ; ' [ ] \ = ` and the backquote. The colon is also a key, for layouts such as AZERTY that type it without Shift. A shifted character is written as S- and its key, so M-% is `M-S-5` and M-< is `M-S-,`. On another layout those keys may be elsewhere. The minus key has no name, because `-` separates the modifiers. Moving by character, word and line (C-f, C-n, M-f and so on) is left to your IDE keymap. Some desktops keep Alt+Space, so M-SPC may not arrive. Every binding is written with `shadow = true`, so the bound key wins over the IDE's own binding of the same keystroke in the IDE windows; your IDE keymap does not change. The generated `init.kts` carries the line commented out; remove the `//` to turn the keys on.
+The keys that move the caret run the IDE's own actions, so C-n and C-p also move through a completion list. They work in editors. In a tree, a list or a search field the IDE keeps its own meaning of the key.
+
+| Move | Emacs key |
+|---|---|
+| To the next or previous line | C-n, C-p |
+| To the next or previous character | C-f, C-b |
+| To the start or end of the line | C-a, C-e |
+| To the next or previous word | M-f, M-b |
+
+C-a does what the Home key does in your IDE: by default it stops at the first nonblank character before it goes to the start of the line. Where a word starts and ends is also the IDE's choice.
+
+A key is named by what it types without Shift on a us layout: the letters, the digits and `, . / ; ' [ ] \ = ` and the backquote. The colon is also a key, for layouts such as AZERTY that type it without Shift. A shifted character is written as S- and its key, so M-% is `M-S-5` and M-< is `M-S-,`. On another layout those keys may be elsewhere. The minus key has no name, because `-` separates the modifiers. Some desktops keep Alt+Space, so M-SPC may not arrive. Every binding is written with `shadow = true`, so the bound key wins over the IDE's own binding of the same keystroke in the IDE windows; your IDE keymap does not change. The generated `init.kts` carries the line commented out; remove the `//` to turn the keys on.
 
 ## Compiled script cache
 

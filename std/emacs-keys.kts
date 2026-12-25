@@ -35,6 +35,17 @@ bind("M-l", "downcase-word", shadow = true)
 bind("M-c", "capitalize-word", shadow = true)
 bind("M-SPC", "just-one-space", shadow = true)
 
+// Moving the caret. These run the IDE's own actions, so they also work in a
+// completion list, and they keep the IDE's meaning where no editor has the focus.
+bind("C-n", "ide:EditorDown", shadow = true)
+bind("C-p", "ide:EditorUp", shadow = true)
+bind("C-f", "ide:EditorRight", shadow = true)
+bind("C-b", "ide:EditorLeft", shadow = true)
+bind("C-a", "ide:EditorLineStart", shadow = true)
+bind("C-e", "ide:EditorLineEnd", shadow = true)
+bind("M-f", "ide:EditorNextWord", shadow = true)
+bind("M-b", "ide:EditorPreviousWord", shadow = true)
+
 // Moving, files and windows.
 bind("C-l", "recenter", shadow = true)
 bind("M-m", "back-to-indentation", shadow = true)

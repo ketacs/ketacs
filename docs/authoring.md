@@ -298,7 +298,7 @@ Approval records live in the IDE configuration directory in their own file, neve
 
 Ketacs registers its script definition with the bundled Kotlin plugin whenever that plugin is present; IntelliJ IDEA and Android Studio both bundle it. The registration ships as an optional plugin part, so an IDE without the Kotlin plugin loads Ketacs unchanged and keeps the full runtime support.
 
-With the Kotlin plugin installed, the IDE reads a `.kts` file below the global script root or a project's `.ketacs/` folder as a Ketacs script through the supported script definition route: the `ScriptScope` receiver is implicit, `dev.ketacs.api.*` is imported by default, and `command`, the `CommandContext` helpers and their KDoc resolve in the editor. The definition describes the same compilation contract the runtime uses and is loaded from the plugin's `lib/compiler/` and `lib/script-classpath/` jars, so the editor route and the isolated runtime compiler stay independent of each other.
+With the Kotlin plugin installed, the IDE reads a `.kts` file below the global script root or a project's `.ketacs/` folder, and the library files it opens for you, as a Ketacs script through the supported script definition route: the `ScriptScope` receiver is implicit, `dev.ketacs.api.*` is imported by default, and `command`, the `CommandContext` helpers and their KDoc resolve in the editor. The definition describes the same compilation contract the runtime uses and is loaded from the plugin's `lib/compiler/` and `lib/script-classpath/` jars, so the editor route and the isolated runtime compiler stay independent of each other.
 
 What works:
 

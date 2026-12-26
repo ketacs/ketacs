@@ -58,6 +58,10 @@ interface CommandContext {
      */
     val selection: String?
 
+    /** The folder of the user's `init.kts`, or `null` when this context has none. */
+    val scriptsFolder: Path?
+        get() = null
+
     /** The argument supplied for this command invocation, or `null` when omitted. */
     val argument: String?
 

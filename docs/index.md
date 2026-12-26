@@ -41,7 +41,8 @@ Inside the IDE, run `tutorial` for a guided tour.
 
 Scripts run with your own permissions, so they stay off until you approve
 them. Read [script trust](authoring.md#script-trust-and-portability) first.
-Ketacs has no telemetry and makes no network calls of its own.
+Ketacs has no telemetry and makes no network calls of its own. The command
+`install-scripts` runs your git to download scripts, only when you run it.
 
 The script API, the standard library and this documentation are
 [open source](https://github.com/ketacs/ketacs).

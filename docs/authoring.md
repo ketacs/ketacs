@@ -221,6 +221,13 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `compile` | Run a build command and follow its output in a tab with links | |
 | `vc-git-grep` | List the lines in the project's git files that contain a text | |
 
+### `std/packages.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `install-scripts` | Get scripts from a git repository, see [Sharing scripts](#sharing-scripts) | |
+| `update-scripts` | Show what changed in installed scripts and update them | |
+
 The Emacs key column comes from `std/emacs-keys.kts` and is empty where the library binds no key.
 
 With `use(standardCommands)` on, these interactive built-ins join the palette too:
@@ -322,6 +329,25 @@ Turning **Allow project scripts** off in the settings also unpublishes the layer
 ### Trust is local
 
 Approval records live in the IDE configuration directory in their own file, never in the project, and they are excluded from settings sync. Cloning or copying a repository never carries trust: every IDE profile approves a project separately, and a copied `.ketacs/` directory changes nothing until someone approves it.
+
+## Sharing scripts
+
+Put your `.kts` files in a git repository, and other people can use them:
+
+1. Run `install-scripts` and enter the URL of the repository. Your own git
+   downloads it to `packages/<name>/` next to `init.kts`. Nothing in it runs yet.
+2. A tab lists the scripts. Answer `v` to open and read them first, `n` to
+   remove them again, or `y` to load them.
+3. With `y`, Ketacs adds `load("packages/<name>/")` to `init.kts`. That line
+   is what makes the scripts run. Remove it to stop using them.
+
+**The scripts run with your permissions, like your own.** Only load scripts
+that you have read or from people you trust.
+
+`update-scripts` gets the new version of a package, shows the changes in a tab
+and asks before it uses them. Nothing updates by itself. When you changed the
+files yourself and git cannot combine both, the update stops and your files
+stay as they are.
 
 ## Editing scripts in the IDE
 

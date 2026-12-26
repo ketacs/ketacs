@@ -62,8 +62,9 @@ Start with the [authoring guide](authoring.md). A good first hour:
 ## Reporting problems and ideas
 
 Ketacs sends nothing anywhere: no telemetry, no crash reports, no
-network calls of its own. Feedback comes only from what you choose to
-send.
+network calls of its own. (`install-scripts` and `update-scripts` run your
+git to download scripts, only when you run them.) Feedback comes only from
+what you choose to send.
 
 Write to [support@ketacs.dev](mailto:support@ketacs.dev) and include:
 

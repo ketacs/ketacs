@@ -6,4 +6,5 @@ region.kts
 code.kts
 search.kts
 processes.kts
+packages.kts
 emacs-keys.kts

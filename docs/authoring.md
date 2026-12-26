@@ -528,6 +528,30 @@ The three selectors match the invocation that starts a key press: `whenLanguage`
 
 **Ambiguity.** When two active modes bind the same sequence to different commands, or when a binding of one mode is a proper prefix of a binding of another mode, the sequence is ambiguous: Ketacs binds neither it nor its conflicting partners, not even the project or global binding, instead of choosing silently. Pressing the first stroke of such a sequence echoes `C-c t is bound differently by mode-one and mode-two`, and the diagnostics view records one warning per publication.
 
+## Faces
+
+A face is the look of one part of Ketacs, as in Emacs. Change it with `face`, most naturally in `init.kts`:
+
+```kotlin
+face(minibufferPrompt) {
+    foreground = "#3574F0"
+    darkForeground = "#6B9BFA"
+    bold = true
+}
+```
+
+For now there is one face, `minibufferPrompt`: the prompt in front of the text you type, such as `M-x`. Without a `face` call it has the link color of your IDE theme.
+
+| Property | Sets |
+|---|---|
+| `foreground` | the text color, written as `#RRGGBB` |
+| `darkForeground` | the text color in dark themes; without it, `foreground` applies there too |
+| `bold` | whether the text is bold |
+
+Each property is optional, and what you leave out keeps the look of the theme. When several scripts set the same property, the last one loaded wins: init first, then the files it loads. A change shows the next time the prompt opens after a reload, and removing the call brings the theme's look back.
+
+An invalid color becomes a warning in the diagnostics view, and the rest of your scripts load as usual. Project scripts cannot change faces, because the prompt belongs to the whole IDE.
+
 ## Hooks
 
 A hook runs your code when something happens in the IDE. Register hooks in a script init loads, for example one under `hooks/` (any script a command can live in works):

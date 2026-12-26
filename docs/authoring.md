@@ -243,6 +243,7 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `repeat`, also found as `repeat-last-command`, runs the last command that succeeded again with the same answers. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
 - `save-last-command` turns the last command into a Kotlin command and `bind-last-command` gives it a key, see [Repeating, saving and binding earlier commands](#repeating-saving-and-binding-earlier-commands).
 - `kmacro-start-macro`, `kmacro-end-macro`, `kmacro-end-and-call-macro` and `kmacro-name-last-macro` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
+- `apply-to-lines` runs a command on every selected line and `apply-macro-to-region-lines` does that with the last macro, see [Working on every selected line](#working-on-every-selected-line).
 - `explain-last-action` shows the last IDE action and the Kotlin that runs it, see [Explaining the last action](#explaining-the-last-action).
 
 `find-file` comes from the standard library as a script command instead of a
@@ -267,6 +268,7 @@ Run `kmacro-end-macro` to stop. The macro stays until you record the next one or
 | Undo Last | Takes the last action out of the macro. The text in the editor stays as it is. |
 | Remove | Takes the selected lines out of the macro, or the line with the caret. |
 | Replay | Does the macro again at the caret of the editor, as `kmacro-end-and-call-macro`. One Undo takes the whole replay back. |
+| Apply to Lines | Does the macro on every selected line of the editor, as `apply-macro-to-region-lines`. |
 | Make Interactive | Asks for a text each time instead of repeating it. |
 | Save as Command | Writes the macro as a Kotlin command, as `kmacro-name-last-macro`. |
 
@@ -293,6 +295,20 @@ bind("C-c m", "add-modifier")
 ```
 
 The recording holds what you type, the completions you choose, IDE actions and Ketacs commands. A command that asked for input gets the same answers again, written as `executeWith("command", "answer")`. A yes or no question is always asked again. Mouse clicks cannot be replayed, so move the caret with the keyboard, and stay in one file: the macro works in the editor it starts in. What cannot be replayed stays visible as a comment.
+
+### Working on every selected line
+
+Write a command for one line, select the lines and run `apply-to-lines`. It asks which command to run and puts the caret at the start of each line in turn. This command makes a line an item of a list:
+
+```kotlin
+command("list-item", description = "Make the line an item of a list") {
+    insert("- ")
+}
+```
+
+The list shows your commands and those of the standard library. For an IDE action, type its ID, such as `ide:EditorToggleCase`. A command that asks for input does so on the first line and gets the same answers on the others, but a yes or no question is asked on every line. Lines without text are left out. One Undo takes everything back. When the command fails, it stops there and the message names the line.
+
+`apply-macro-to-region-lines`, or **Apply to Lines** in the Macro tab, does the last macro on every selected line. The macro starts at the beginning of each line, so it does not have to move to the next one itself.
 
 ### Repeating, saving and binding earlier commands
 
@@ -359,6 +375,7 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | `universal-argument`, `repeat` | C-u, C-x z |
 | `kmacro-start-macro`, `kmacro-end-macro` | C-x S-9 (C-x `(`), C-x S-0 (C-x `)`) |
 | `kmacro-end-and-call-macro` | C-x e |
+| `apply-macro-to-region-lines` | C-x C-k r |
 | `eval-expression` | M-S-; (M-:), and M-: where the colon has its own key, as on AZERTY |
 
 The keys that move the caret run the IDE's own actions, so C-n and C-p also move through a completion list. They work in editors. In a tree, a list or a search field the IDE keeps its own meaning of the key.

@@ -131,20 +131,20 @@ interface ScriptScope {
     }
 
     /**
-     * Changes the look of [face], a part of the Ketacs interface, for
-     * example `face(minibufferPrompt) { foreground = "#3574F0" }`. The only
-     * face so far is [minibufferPrompt], the prompt in front of the text you
-     * type.
+     * Changes the look of [target], a part of the Ketacs interface, for
+     * example `style(minibuffer.prompt) { foreground = "#3574F0" }`. The only
+     * target so far is `minibuffer.prompt`, the prompt in front of the text
+     * you type.
      *
-     * [block] runs immediately, only to record what it sets on [FaceScope].
-     * When several calls set the same thing of one face, the last one wins.
+     * [block] runs immediately, only to record what it sets on [StyleScope].
+     * When several calls set the same thing of one target, the last one wins.
      * An invalid color is reported as a problem and changes nothing.
-     * Removing the call gives the face its theme look back after a reload.
-     * Project scripts cannot change faces. The default implementation
+     * Removing the call gives the target its theme look back after a reload.
+     * Project scripts cannot change styles. The default implementation
      * throws, as in [bind].
      */
-    fun face(face: Face, block: FaceScope.() -> Unit) {
-        throw UnsupportedOperationException("This scope does not record faces")
+    fun style(target: StyleTarget, block: StyleScope.() -> Unit) {
+        throw UnsupportedOperationException("This scope does not record styles")
     }
 
     /**

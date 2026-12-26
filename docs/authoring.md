@@ -528,19 +528,19 @@ The three selectors match the invocation that starts a key press: `whenLanguage`
 
 **Ambiguity.** When two active modes bind the same sequence to different commands, or when a binding of one mode is a proper prefix of a binding of another mode, the sequence is ambiguous: Ketacs binds neither it nor its conflicting partners, not even the project or global binding, instead of choosing silently. Pressing the first stroke of such a sequence echoes `C-c t is bound differently by mode-one and mode-two`, and the diagnostics view records one warning per publication.
 
-## Faces
+## Styles
 
-A face is the look of one part of Ketacs, as in Emacs. Change it with `face`, most naturally in `init.kts`:
+Change the look of a part of Ketacs with `style`, most naturally in `init.kts`. Emacs calls this a face.
 
 ```kotlin
-face(minibufferPrompt) {
+style(minibuffer.prompt) {
     foreground = "#3574F0"
     darkForeground = "#6B9BFA"
     bold = true
 }
 ```
 
-For now there is one face, `minibufferPrompt`: the prompt in front of the text you type, such as `M-x`. Without a `face` call it has the link color of your IDE theme.
+For now there is one part to style, `minibuffer.prompt`: the prompt in front of the text you type, such as `M-x`. Without a `style` call it has the link color of your IDE theme.
 
 | Property | Sets |
 |---|---|
@@ -550,7 +550,7 @@ For now there is one face, `minibufferPrompt`: the prompt in front of the text y
 
 Each property is optional, and what you leave out keeps the look of the theme. When several scripts set the same property, the last one loaded wins: init first, then the files it loads. A change shows the next time the prompt opens after a reload, and removing the call brings the theme's look back.
 
-An invalid color becomes a warning in the diagnostics view, and the rest of your scripts load as usual. Project scripts cannot change faces, because the prompt belongs to the whole IDE.
+An invalid color becomes a warning in the diagnostics view, and the rest of your scripts load as usual. Project scripts cannot change styles, because the prompt belongs to the whole IDE.
 
 ## Hooks
 

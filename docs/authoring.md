@@ -239,7 +239,7 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `where-is` shows the keys that run a command.
 - `apropos-command` lists the commands whose name or description contains a word.
 - `describe-mode` shows which Ketacs modes are active for the current editor.
-- `eval-expression` asks for Kotlin code, runs it once as the body of a command and shows the value of the last expression, so `documentText().length` shows the size of the file and `insert("x")` edits it. It needs enabled scripts, and the first use takes longer because it starts the compiler. The compile caches do not keep the code, but the prompt history does. A command that executes it does not wait for it.
+- `eval-expression` asks for Kotlin code, runs it once as the body of a command and shows the value of the last expression, so `documentText().length` shows the size of the file and `insert("x")` edits it. It needs enabled scripts, and the first use takes longer because it starts the compiler. The compile caches do not keep the code, but the prompt history does. A command that executes it does not wait for it. To keep what you tried, run `save-last-command`, see [Turning an expression into a command](#turning-an-expression-into-a-command).
 - `repeat`, also found as `repeat-last-command`, runs the last command that succeeded again with the same answers. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
 - `save-last-command` turns the last command into a Kotlin command and `bind-last-command` gives it a key, see [Repeating, saving and binding earlier commands](#repeating-saving-and-binding-earlier-commands).
 - `kmacro-start-macro`, `kmacro-end-macro`, `kmacro-end-and-call-macro` and `kmacro-name-last-macro` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
@@ -314,6 +314,19 @@ command("goto-line-42", description = "Run goto-line with \"42\"") {
 ```
 
 A universal argument is repeated too, but a script cannot pass one on, so the saved command says in a comment that it is missing. Ketacs keeps the answers in memory only: after a restart of the IDE the list still has the commands, without their answers. `clear-history` forgets both.
+
+### Turning an expression into a command
+
+`eval-expression` is the quickest way to try something, and `save-last-command` keeps what works. Evaluate `documentText().lines().size`, see the number and save it:
+
+```kotlin
+command("line-count", description = "Evaluate documentText().lines().size") {
+    val result = documentText().lines().size
+    message(result.toString())
+}
+```
+
+The code itself becomes the body, so you can go on from there. Code that edits and has no value is saved as you typed it. `bind-last-command` saves it with a key at once, and Alt+Enter in `command-history` does both for older code. **Edit and run** there opens the code in the prompt to change it first.
 
 ### Explaining the last action
 

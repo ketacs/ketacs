@@ -10,7 +10,7 @@
 
 Use `edit-command` to return to a loaded script. Use `describe-command` to see its ID, description, aliases, source, requirements, shortcuts, load status, generation and contextual availability. Built-ins and IDE actions show identifying information when selected in `edit-command`. Use `describe-key` to learn which command a key sequence runs: the prompt captures your strokes and echoes the command it runs, with its description, without running it.
 
-Run `tutorial` to open the Ketacs tutorial: a practice document of thirteen steps that tick themselves as you do them, covering the palette, help and history, the scope cycle, key bindings, the init script, your first command, features and the standard library. Come back to it at any time with `tutorial`; while the document is open the command focuses it, and after you closed it the command opens a fresh copy.
+Run `tutorial` to open the Ketacs tutorial: a practice document of fourteen steps that tick themselves as you do them, covering the palette, help and history, the scope cycle, key bindings, the init script, your first command, features, project scripts and the standard library. Come back to it at any time with `tutorial`; while the document is open the command focuses it, and after you closed it the command opens a fresh copy.
 
 Run `open-init` to open the root's `init.kts`. Only this file runs by itself. Ketacs creates the init when you approve the root, or when you answer the trust question with `v`, which opens it without enabling anything; it explains the model in comments, binds M-x and turns on the default features:
 

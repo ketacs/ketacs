@@ -163,17 +163,49 @@ returns.
 Project scripts in a repository
 ===============================
 
-Scripts that live in your project repository never run until you
-approve them. Run approve-project-scripts to inspect the snapshot and
-answer the confirmation; the approved commands join your palette. Run
-revoke-project-scripts to revoke the approval and remove the project
-commands. Approving runs scripts with your IDE user's permissions, so
-only approve scripts you know.
+A project can bring its own commands, for example to run its release
+steps. They live in the folder .ketacs/ in the project root, so everyone
+who clones the repository gets them. They exist only in that project.
+
+Try it in the project you have open. Create the file
+.ketacs/commands/project-hello.kts with this content and save it:
+
+    command("project-hello") {
+        message("Hello from this project")
+    }
+
+Files under commands/ load by themselves, so a project needs no
+init.kts. But nothing runs yet, because a repository can contain scripts
+that somebody else wrote. You decide twice:
+
+1. Turn on Allow project scripts under Settings, Tools, Ketacs. You do
+   this once for all projects.
+2. Run approve-project-scripts. It lists the script files of this
+   project and asks for y or n. Read the files before you answer y: they
+   run with your IDE user's permissions.
+
+The echo area reports how many project commands were loaded. Now run
+project-hello from the palette.
+
+[ ] 12. Run project-hello.
+
+If you have a command of your own with the same name, yours wins. The
+one of the project then runs as project:project-hello.
+
+An approval counts for the files exactly as you saw them. Change the
+message in project-hello.kts and save: Ketacs removes the project
+commands and tells you that the scripts changed. This also happens when
+a git pull brings in a new version. Run approve-project-scripts again to
+see which files changed and to load them.
+
+To stop using the scripts of a project, run revoke-project-scripts. Do
+that now if you only wanted to try it, and delete the .ketacs/ folder
+you made.
 
 Where next
 ==========
 
-[ ] 12. Run open-docs.
+[ ] 13. Run open-docs.
 
 open-docs opens the Ketacs documentation in your browser. Run
 describe-command on any command to learn more, and run tutorial again
@@ -194,6 +226,6 @@ and M-g g for goto-line. Those keys win over the IDE's own keys, and
 your IDE keymap does not change. Try goto-line now: it asks for a
 line number and moves the caret to it.
 
-[ ] 13. Run goto-line.
+[ ] 14. Run goto-line.
 
 That is all.

@@ -30,6 +30,25 @@ Emacs calls this key M-x. Your init.kts binds it with this line:
 shadow = true lets this binding win over the IDE's own Alt+X in the IDE
 windows without changing your IDE keymap.
 
+Your first command
+==================
+
+A command is a few lines of Kotlin. Add these at the end of init.kts,
+which is open now, and save the file:
+
+    command("hello") {
+        message("Hello")
+    }
+
+Ketacs loads the file as soon as you save it. Press Alt+X, type hello and
+press Enter: the message "Hello" appears at the bottom of the window.
+
+[ ] 2. Run hello.
+
+Now change "Hello" to something else, save and run it again. There is
+nothing to build and nothing to restart. That is how you make every
+command: write, save, run.
+
 The palette
 ===========
 
@@ -45,7 +64,7 @@ matches, and otherwise selects the next row. Enter runs the selected
 row. F1 describes the selected row without running it. Escape or Ctrl+G
 cancels the palette.
 
-[ ] 2. Open the palette and run any command from it.
+[ ] 3. Open the palette and run any command from it.
 
 Asking for help
 ===============
@@ -55,8 +74,8 @@ asks for a command name and shows its description, id, aliases, source,
 shortcuts, load status and availability. describe-key captures key
 strokes and echoes the command the sequence runs, without running it.
 
-[ ] 3. Run describe-command, type describe-key and press Enter.
-[ ] 4. Run describe-key and press Alt+X.
+[ ] 4. Run describe-command, type describe-key and press Enter.
+[ ] 5. Run describe-key and press Alt+X.
 
 Pressing F1 on a palette row shows the same details as describe-command.
 
@@ -69,7 +88,7 @@ recent invocations; selecting a row runs that command again. While the
 palette is open, Alt+P and Alt+N walk your successful history into the
 input.
 
-[ ] 5. Run command-history.
+[ ] 6. Run command-history.
 
 Your commands and the IDE's
 ===========================
@@ -88,8 +107,8 @@ where you opened the palette, and an IDE action runs against the editor
 and selection you had when you opened it, so it acts on what was in
 front of you.
 
-[ ] 6. Cycle the scope to M-x all.
-[ ] 7. Type ide: in front of an IDE action name and press Enter.
+[ ] 7. Cycle the scope to M-x all.
+[ ] 8. Type ide: in front of an IDE action name and press Enter.
 
 Keys
 ====
@@ -102,7 +121,7 @@ macOS; named keys include RET, TAB, ESC, SPC, DEL, the arrow keys and F1
 to F24. list-keybindings shows the table of the bindings your scripts
 published.
 
-[ ] 8. Run list-keybindings.
+[ ] 9. Run list-keybindings.
 
 Your configuration
 ==================
@@ -112,26 +131,10 @@ because init.kts asks for it. open-init brings you back to it, and
 creates it when it is missing. Read its comments: they explain load, use
 and bind. If you ran open-init in step 1, this step is ticked already.
 
-[ ] 9. Run open-init.
+[ ] 10. Run open-init.
 
-Your first command
-==================
-
-In init.kts, add this line:
-
-    load("lib/")
-
-It loads every .kts file under lib/, in path order. Now create the file
-lib/hello.kts next to init.kts with exactly this content:
-
-    command("hello") {
-        message("Hello")
-    }
-
-Save both files and run reload-scripts. The echo area reports Loaded
-hello. Run hello from the palette and the message "Hello" appears.
-
-[ ] 10. Run hello.
+Your commands need not all stay in init.kts. The line load("lib/") in it
+loads every .kts file under the folder lib/, in path order.
 
 Features
 ========

@@ -9,6 +9,14 @@ files that load when you save them, without a restart.
 [Install Ketacs](install.md){ .md-button .md-button--primary }
 [Write a command](authoring.md#quickstart){ .md-button }
 
+## Show it once, keep the command
+
+[![Watch the video on YouTube: record a macro, keep it as a Kotlin command](assets/macro-to-command.jpg)](https://youtu.be/tqh7DB5zQZY)
+
+Do an edit once while Ketacs records it, and keep it as a Kotlin command with a
+key of its own. The video shows how in 90 seconds, and
+[Recording a macro](authoring.md#recording-a-macro) explains every step.
+
 ## A command is a few lines of Kotlin
 
 <video src="assets/demo.mp4" controls muted playsinline preload="metadata" width="100%"

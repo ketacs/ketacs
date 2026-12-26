@@ -30,12 +30,12 @@ object MinibufferMatch : StyleTarget {
     override val name = "minibuffer.match"
 }
 
-/** The `minibuffer.details` target: the source and the description behind a name. */
+/** The `minibuffer.details` target: the description behind a name. */
 object MinibufferDetails : StyleTarget {
     override val name = "minibuffer.details"
 }
 
-/** The `minibuffer.keys` target: the keys of a command, at the right edge of the list. */
+/** The `minibuffer.keys` target: the keys of a command, behind its name. */
 object MinibufferKeys : StyleTarget {
     override val name = "minibuffer.keys"
 }
@@ -54,10 +54,10 @@ object MinibufferStyles {
     /** The characters of a name that match what you typed. */
     val match: MinibufferMatch get() = MinibufferMatch
 
-    /** The source and the description behind a name. */
+    /** The description behind a name. */
     val details: MinibufferDetails get() = MinibufferDetails
 
-    /** The keys of a command, at the right edge of the list. */
+    /** The keys of a command, behind its name. */
     val keys: MinibufferKeys get() = MinibufferKeys
 }
 

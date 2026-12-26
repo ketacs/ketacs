@@ -815,8 +815,8 @@ style(minibuffer.prompt) {
 | `minibuffer.candidates` | the names in the list, and the background of the list |
 | `minibuffer.selection` | the selected row, which has one text color |
 | `minibuffer.match` | the characters of a name that match what you typed |
-| `minibuffer.details` | the source and the description behind a name |
-| `minibuffer.keys` | the keys of a command, at the right edge |
+| `minibuffer.details` | the description behind a name |
+| `minibuffer.keys` | the keys of a command, behind its name |
 
 | Property | Sets |
 |---|---|

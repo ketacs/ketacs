@@ -1,8 +1,8 @@
 // Search: interactive search and replace commands.
 
 // List the lines that contain a text and jump to the picked one, like Emacs
-// occur. The editor shows the match of the selected line. The text is a literal string, not a regex, and case only matters
-// when it has a capital.
+// occur. The editor shows the match of the selected line. The text is a literal
+// string, not a regex, and case only matters when it has a capital.
 command("occur", description = "List the lines that contain a text and jump to one") {
     if (!hasEditor) {
         message("No editor")
@@ -73,7 +73,8 @@ command("query-replace", description = "Replace text match by match, asking each
             moveCaret(i)
             // Every answer is about this match, so it stays highlighted.
             val match = TextSpan(i, i + from.length)
-            answer = readChoice("Replace? (y, n, !, ., q)", choices.map { it.copy(preview = match) })
+            val shown = choices.map { it.copy(preview = match) }
+            answer = readChoice("Replace? (y, n, !, ., q)", shown)
             when (answer) {
                 "n" -> {
                     pos = i + from.length

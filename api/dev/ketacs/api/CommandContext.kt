@@ -78,7 +78,10 @@ interface CommandContext {
      */
     suspend fun execute(name: String, argument: String? = null)
 
-    /** Dispatches a native IDE action against the initiating context. */
+    /**
+     * Dispatches a native IDE action against the initiating context. The
+     * command continues from where the action leaves the text and the caret.
+     */
     suspend fun executeAction(actionId: String): ActionDispatchResult = ActionDispatchResult.Missing
 
     /**
@@ -113,6 +116,16 @@ interface CommandContext {
      *   the document is read-only.
      */
     suspend fun insert(text: String)
+
+    /**
+     * Types [text] at every caret as if the user did, as one undo step: the
+     * IDE indents new lines and adds closing brackets and quotes. Use
+     * [insert] to put in exactly [text]. A completion list does not open.
+     *
+     * @throws CommandAbortException when any of the conditions of [insert]
+     *   apply, except that several carets are fine.
+     */
+    suspend fun type(text: String) = insert(text)
 
     /**
      * Replaces the document range `[startOffset, endOffset)` with [text] as

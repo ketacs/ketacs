@@ -223,10 +223,27 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `describe-mode` shows which Ketacs modes are active for the current editor.
 - `eval-expression` asks for Kotlin code, runs it once as the body of a command and shows the value of the last expression, so `documentText().length` shows the size of the file and `insert("x")` edits it. It needs enabled scripts, and the first use takes longer because it starts the compiler. The compile caches do not keep the code, but the prompt history does. A command that executes it does not wait for it.
 - `repeat` runs the last command that succeeded again. A command that asks for input asks again. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
+- `kmacro-start-macro` and `kmacro-end-macro` record what you do as a new command, see [Recording a macro](#recording-a-macro).
 
 `find-file` comes from the standard library as a script command instead of a
 built-in: it reads a path, opens the file when it exists and creates a missing
 one after a y-or-n question.
+
+### Recording a macro
+
+Show Ketacs what to do once and get the Kotlin for it. Run `kmacro-start-macro`, do your work, and run `kmacro-end-macro`. The new command opens in the editor with the caret in its name:
+
+```kotlin
+command("recorded-macro", description = "Recorded macro") {
+    execute("ide:EditorLineEnd")
+    type(" // TODO")
+    repeat(3) { execute("ide:EditorDown") }
+}
+```
+
+It is an ordinary script in your commands folder, so rename it, bind it to a key, or replace a fixed text by `readString`. The line at the bottom of the window shows that a recording is on.
+
+The recording holds what you type, the completions you choose, IDE actions and Ketacs commands. A command that asks for input asks again when the macro runs. Mouse clicks are not recorded, so move the caret with the keyboard, and stay in one file: the macro works in the editor it starts in. What cannot be replayed becomes a comment.
 
 ### Reading and changing library commands
 
@@ -242,6 +259,7 @@ one after a y-or-n question.
 | `switch-to-buffer`, `kill-buffer` | C-x b, C-x k |
 | `describe-key`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h w, C-h a, C-h m |
 | `universal-argument`, `repeat` | C-u, C-x z |
+| `kmacro-start-macro`, `kmacro-end-macro` | C-x S-9 (C-x `(`), C-x S-0 (C-x `)`) |
 | `eval-expression` | M-S-; (M-:), and M-: where the colon has its own key, as on AZERTY |
 
 The keys that move the caret run the IDE's own actions, so C-n and C-p also move through a completion list. They work in editors. In a tree, a list or a search field the IDE keeps its own meaning of the key.
@@ -324,10 +342,11 @@ A script may register several commands with `command(name, description = "") { �
 | `readString`, `readInt`, `readChoice`, `confirm` | Prompt in the minibuffer, with optional defaults; `readString` also takes advisory `completions` and an argument `history`, and every prompt takes a `help` text that F1 shows while the prompt is open. Escape or Ctrl+G cancels the command. |
 | `documentText()`, `currentLine()`, `caretOffset()` | Read the active document, the line at the tracked caret or the caret offset. |
 | `insert`, `replaceSelection`, `replaceRange`, `moveCaret` | Edit at the invocation's tracked target or use explicit UTF-16 offsets. |
+| `type(text)` | Type as the user does: the IDE indents new lines and closes brackets. `insert` puts in exactly the text. |
 | `edit(label) { … }` | Group synchronous editor mutations into one undo step. |
 | `editEachCaret(label) { … }` | Run a block once per caret in document order and apply the recorded edits in one undo step, or nothing. |
 | `execute(name, argument)` | Run another registered command in the same invocation context and wait for it. A built-in is done when its prompt closes, and takes no argument. |
-| `executeAction(actionId)` | Dispatch an IDE action by its ID and inspect the dispatch result. |
+| `executeAction(actionId)` | Dispatch an IDE action by its ID and inspect the dispatch result. The command continues from where the action leaves the text and the caret. |
 
 ```kotlin
 command("insert-heading", description = "Insert a comment heading") {

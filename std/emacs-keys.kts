@@ -74,3 +74,7 @@ bind("M-:", "eval-expression", shadow = true)
 // The argument of the next command, and the last command again.
 bind("C-u", "universal-argument", shadow = true)
 bind("C-x z", "repeat", shadow = true)
+
+// Recording a macro: C-x ( and C-x ) in Emacs, on a us layout.
+bind("C-x S-9", "kmacro-start-macro", shadow = true)
+bind("C-x S-0", "kmacro-end-macro", shadow = true)

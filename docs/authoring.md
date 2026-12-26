@@ -355,6 +355,20 @@ command("insert-heading", description = "Insert a comment heading") {
 }
 ```
 
+### Showing more than a message
+
+`output(title)` opens a tab in the Ketacs tool window and returns it to write to. A place written as `path:line` or `path:line:column` becomes a link, and `link` makes one with a text of your own. The focus stays in the editor, and the next run with the same title uses the tab again.
+
+```kotlin
+command("list-todos", description = "List the TODOs of this file") {
+    val path = file?.path ?: return@command message("No file")
+    val todos = output("Todos")
+    documentText().lines().forEachIndexed { index, line ->
+        if ("TODO" in line) todos.link("${index + 1}: ${line.trim()}\n", path, index + 1)
+    }
+}
+```
+
 ### Aliases
 
 `alias(name, target, description = "")` registers an ordinary script command named `name` whose body runs `target` with the argument of the invocation. A `target` that starts with `ide:` dispatches the native IDE action whose id is the part after the prefix; any other target runs the registered command named by it. The target is resolved when the alias runs, so a missing or unavailable target is reported then, not when the script loads. Aliases appear in the `M-x` view like any other script command.

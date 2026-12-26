@@ -90,6 +90,14 @@ interface CommandContext {
     fun message(text: String)
 
     /**
+     * Shows an empty output tab named [title] in the Ketacs tool window and
+     * returns it to write to. The focus stays where it is. A tab with that
+     * title is used again.
+     */
+    suspend fun output(title: String): OutputPanel =
+        throw UnsupportedOperationException("This context has no output panel")
+
+    /**
      * Returns a fresh immutable snapshot of the current document text.
      *
      * The snapshot is a `String` captured at the moment of the call; later

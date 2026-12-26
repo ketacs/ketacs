@@ -31,12 +31,13 @@ insertion is one undo step.
 | install or remove the plugin | [Installing Ketacs](install.md) |
 | write your first command | [Quickstart](authoring.md#quickstart) |
 | see the commands that come with Ketacs | [Standard library](authoring.md#standard-library) |
+| turn what you do into a command | [Recording a macro](authoring.md#recording-a-macro) |
 | use Emacs keys | [`use(emacsKeys)`](authoring.md#useemacskeys) |
 | bind your own keys | [Key bindings](authoring.md#key-bindings) |
 | run code when a file opens, is saved or changes on disk | [Hooks](authoring.md#hooks) |
 | keep commands with a project | [Project scripts](authoring.md#project-scripts) |
 | fix a script that does not load | [Troubleshooting](authoring.md#troubleshooting) |
-| test the beta or report a problem | [Ketacs 0.4 beta](beta.md) |
+| test the beta or report a problem | [Ketacs 0.5 beta](beta.md) |
 
 Inside the IDE, run `tutorial` for a guided tour.
 

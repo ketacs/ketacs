@@ -1,4 +1,4 @@
-# Ketacs 0.4 beta
+# Ketacs 0.5 beta
 
 Ketacs adds a keyboard-first command line to JetBrains IDEs and lets you
 write your own commands in Kotlin script files that load without a
@@ -23,22 +23,30 @@ Start with the [authoring guide](authoring.md). A good first hour:
    generated init explains the model in comments and turns on the features,
    whose folders load with them, so save the file and run the command; edit
    it and run it again without a restart.
-3. **Prompts.** Write a command that calls `readString`, `readChoice`,
+3. **A macro as Kotlin.** Put `use(standardCommands)` in `init.kts` and run
+   `kmacro-start-macro`. Edit a line, watch the Macro tab write the code, make
+   a text interactive and save the macro with a key. Then select some lines
+   and try `apply-to-lines` with the new command.
+4. **What you did before.** Alt+Enter in `command-history` changes, saves or
+   binds an earlier command, `explain-last-action` shows the Kotlin for a
+   click in the IDE, and `save-last-command` keeps what you tried with
+   `eval-expression`.
+5. **Prompts.** Write a command that calls `readString`, `readChoice`,
    `readInt` or `confirm`. Try `completions`, `history` (Alt+P and Alt+N)
    and `help` (F1 in the prompt).
-4. **Key bindings.** `bind("M-i h", "hello")` in a script. Press `M-i` and
+6. **Key bindings.** `bind("M-i h", "hello")` in a script. Press `M-i` and
    wait for the list of continuations. Use `describe-key` and
    `list-keybindings`.
-5. **Modes.** Bind keys only for one language or file extension with
+7. **Modes.** Bind keys only for one language or file extension with
    `mode(...)`.
-6. **Hooks.** `onFileOpened`, `onAfterSave`, `onFilesChanged` and
+8. **Hooks.** `onFileOpened`, `onAfterSave`, `onFilesChanged` and
    `onProjectOpened`.
-7. **Multiple carets and the universal argument.** `editEachCaret` edits at
+9. **Multiple carets and the universal argument.** `editEachCaret` edits at
    every caret as one undo step. Bind `C-u` to `universal-argument` and
    give a command declared with `acceptsPrefixArgument = true` a number.
-8. **Project scripts.** Put commands in `.ketacs/` of a project and
+10. **Project scripts.** Put commands in `.ketacs/` of a project and
    approve them with `approve-project-scripts`.
-9. **The native API.** `ide.read { }` and `ide.writeCommand { }` give a
+11. **The native API.** `ide.read { }` and `ide.writeCommand { }` give a
    command the real IntelliJ objects when the portable API is not enough.
 
 ## Known limitations

@@ -148,6 +148,20 @@ interface ScriptScope {
     }
 
     /**
+     * Changes how the minibuffer behaves, for example
+     * `minibuffer { autoHide = true }`. Its look is changed with [style].
+     *
+     * [block] runs immediately, only to record what it sets on
+     * [MinibufferScope]. When several calls set the same thing, the last one
+     * wins. Removing the call brings the default back after a reload. Project
+     * scripts cannot change the minibuffer. The default implementation
+     * throws, as in [bind].
+     */
+    fun minibuffer(block: MinibufferScope.() -> Unit) {
+        throw UnsupportedOperationException("This scope does not record minibuffer options")
+    }
+
+    /**
      * Declares the mode [name] and records its bindings with a [ModeScope]
      * receiver. The bindings behave like the script's own [bind] and
      * [unbind] but are only active where the mode applies to the invocation

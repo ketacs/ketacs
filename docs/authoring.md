@@ -552,6 +552,20 @@ Each property is optional, and what you leave out keeps the look of the theme. W
 
 An invalid color becomes a warning in the diagnostics view, and the rest of your scripts load as usual. Project scripts cannot change styles, because the prompt belongs to the whole IDE.
 
+## Minibuffer options
+
+`style` changes how the minibuffer looks, and `minibuffer` changes how it behaves. To hide the line above the status bar while you don't use it, put this in `init.kts`:
+
+```kotlin
+minibuffer {
+    autoHide = true
+}
+```
+
+The editor then gets the space of the line. Prompts and messages still appear in the same place and cover the bottom of the editor while they are shown. You can't click a hidden line, so open the minibuffer with its shortcut or with **Tools → Execute Command**.
+
+The change applies as soon as the scripts reload, and removing the call brings the line back. The line also stays visible while scripts are off. When several scripts set `autoHide`, the last one loaded wins, as with styles. Project scripts cannot change these options.
+
 ## Hooks
 
 A hook runs your code when something happens in the IDE. Register hooks in a script init loads, for example one under `hooks/` (any script a command can live in works):

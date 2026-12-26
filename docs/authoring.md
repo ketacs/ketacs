@@ -210,6 +210,14 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `occur` | List the lines that contain a text and jump to one | M-s o |
 | `query-replace` | Replace text match by match, asking each time | M-S-5 (M-%) |
 
+### `std/processes.kts`
+
+| Command | What it does | Emacs key |
+|---|---|---|
+| `shell-command` | Run a shell command in the project and show what it prints | M-S-1 (M-!) |
+| `compile` | Run a build command and follow its output in a tab with links | |
+| `vc-git-grep` | List the lines in the project's git files that contain a text | |
+
 The Emacs key column comes from `std/emacs-keys.kts` and is empty where the library binds no key.
 
 With `use(standardCommands)` on, these interactive built-ins join the palette too:
@@ -368,6 +376,29 @@ command("list-todos", description = "List the TODOs of this file") {
     }
 }
 ```
+
+### Running programs
+
+`git`, `gradle` and `adb` run in the project and wait for the end:
+
+```kotlin
+command("test-and-push", description = "Push when the tests pass") {
+    if (!gradle("test").succeeded) return@command message("The tests failed")
+    git("push")
+    message("Pushed ${git("branch", "--show-current")}")
+}
+```
+
+`gradle` uses the project's wrapper and shows its output live in a tab. `git` and `adb` return what they printed, and end the command with the program's own message when it fails.
+
+| Function | What it does |
+|---|---|
+| `runProcess(program, arguments…)` | Runs any program and returns its `exitCode`, `output`, `errorOutput` and `lines`. `directory = …` starts it somewhere else than in the project, and `output = output("Title")` shows the text while it runs. |
+| `shell(line)` | Runs a line in the system's shell, for pipes and wildcards. Give text from a file or a prompt to `runProcess` instead, as an argument. |
+| `result.orAbort()` | Ends the command with the error message when the program failed. |
+| `progress(title) { … }` | Shows a progress bar with a cancel button around any slow work. |
+
+Cancelling the command stops the program.
 
 ### Aliases
 

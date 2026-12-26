@@ -98,6 +98,27 @@ interface CommandContext {
         throw UnsupportedOperationException("This context has no output panel")
 
     /**
+     * Runs the program [command] with its arguments and returns when it
+     * ended. It starts in [directory], or else in the project. With [output]
+     * the text also appears there while the program runs. Cancelling the
+     * command stops the program. [git], [gradle], [adb] and [shell] are
+     * shorter for the usual programs.
+     *
+     * @throws CommandAbortException when the program cannot start.
+     */
+    suspend fun runProcess(
+        vararg command: String,
+        directory: String? = null,
+        output: OutputPanel? = null,
+    ): ProcessResult = throw UnsupportedOperationException("This context cannot run programs")
+
+    /**
+     * Runs [block] while the status bar shows the progress bar [title]. Its
+     * cancel button cancels the command.
+     */
+    suspend fun <T> progress(title: String, block: suspend () -> T): T = block()
+
+    /**
      * Returns a fresh immutable snapshot of the current document text.
      *
      * The snapshot is a `String` captured at the moment of the call; later

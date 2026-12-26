@@ -67,6 +67,9 @@ bind("M-S-.", "end-of-buffer", shadow = true)
 bind("M-S-6", "join-line", shadow = true)
 bind("M-/", "dabbrev-expand", shadow = true)
 
+// M-! in Emacs.
+bind("M-S-1", "shell-command", shadow = true)
+
 // Kotlin code to run once: M-: in Emacs. On AZERTY the colon has its own key.
 bind("M-S-;", "eval-expression", shadow = true)
 bind("M-:", "eval-expression", shadow = true)

@@ -240,7 +240,8 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `apropos-command` lists the commands whose name or description contains a word.
 - `describe-mode` shows which Ketacs modes are active for the current editor.
 - `eval-expression` asks for Kotlin code, runs it once as the body of a command and shows the value of the last expression, so `documentText().length` shows the size of the file and `insert("x")` edits it. It needs enabled scripts, and the first use takes longer because it starts the compiler. The compile caches do not keep the code, but the prompt history does. A command that executes it does not wait for it.
-- `repeat` runs the last command that succeeded again. A command that asks for input asks again. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
+- `repeat`, also found as `repeat-last-command`, runs the last command that succeeded again with the same answers. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
+- `save-last-command` turns the last command into a Kotlin command and `bind-last-command` gives it a key, see [Repeating, saving and binding earlier commands](#repeating-saving-and-binding-earlier-commands).
 - `kmacro-start-macro`, `kmacro-end-macro`, `kmacro-end-and-call-macro` and `kmacro-name-last-macro` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
 - `explain-last-action` shows the last IDE action and the Kotlin that runs it, see [Explaining the last action](#explaining-the-last-action).
 
@@ -292,6 +293,27 @@ bind("C-c m", "add-modifier")
 ```
 
 The recording holds what you type, the completions you choose, IDE actions and Ketacs commands. A command that asked for input gets the same answers again, written as `executeWith("command", "answer")`. A yes or no question is always asked again. Mouse clicks cannot be replayed, so move the caret with the keyboard, and stay in one file: the macro works in the editor it starts in. What cannot be replayed stays visible as a comment.
+
+### Repeating, saving and binding earlier commands
+
+`command-history` lists the commands you ran, each with the answers you gave it, such as `goto-line "42"`. Type to filter by command or by answer. Enter runs the selected one again with the same answers, and a yes or no question is always asked again. Alt+Enter shows its Kotlin and lists what else you can do:
+
+| Choice | What it does |
+|---|---|
+| Run again | Runs it with the same answers. |
+| Edit and run | Asks for its input again, with the earlier answers filled in to change. |
+| Save as command | Writes a Kotlin command that does the same and opens it. |
+| Bind key | Asks for a key. When the command had answers, it first asks whether the key should always give them. |
+
+For the last command you don't need the list: `repeat` runs it again, `save-last-command` saves it and `bind-last-command` gives it a key. After `goto-line` with the answer 42, `save-last-command` writes:
+
+```kotlin
+command("goto-line-42", description = "Run goto-line with \"42\"") {
+    executeWith("goto-line", "42")
+}
+```
+
+A universal argument is repeated too, but a script cannot pass one on, so the saved command says in a comment that it is missing. Ketacs keeps the answers in memory only: after a restart of the IDE the list still has the commands, without their answers. `clear-history` forgets both.
 
 ### Explaining the last action
 
@@ -886,7 +908,7 @@ To try broken-script recovery, change `insert("TODO: ")` to `insert(missingValue
 
 The primary target is IntelliJ IDEA 2026.2 (build IU-262.8665.258). The secondary target is Android Studio Rabbit 3 (build AI-262.10968.63). The plugin targets IntelliJ Platform 262 and the IDE's Java 25 runtime. Writing a command requires no Gradle project. See [Editing scripts in the IDE](#editing-scripts-in-the-ide) for what the Kotlin editor support covers.
 
-**Settings → Tools → Ketacs** also controls the visible candidate count, whether command history persists across restarts, and whether compiler warnings and informational messages appear in diagnostics. Errors remain visible with verbose diagnostics off.
+**Settings → Tools → Ketacs** also controls the visible candidate count, whether command history persists across restarts (the commands, never their answers), and whether compiler warnings and informational messages appear in diagnostics. Errors remain visible with verbose diagnostics off.
 
 ### Keyboard compatibility
 

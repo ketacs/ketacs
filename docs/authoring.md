@@ -369,6 +369,27 @@ command("uppercase-carets", description = "Uppercase every caret's selection") {
 }
 ```
 
+### Showing a choice in the editor
+
+A `Choice` can say which text it is about with `preview`. While its row is
+selected, the editor scrolls there and highlights the text, so the user sees
+where a choice leads before taking it. The caret does not move, and Escape
+scrolls the editor back.
+
+```kotlin
+command("goto-todo", description = "Jump to a TODO in this file") {
+    val text = documentText()
+    val todos = Regex("TODO.*").findAll(text).map { match ->
+        val line = text.take(match.range.first).count { it == '\n' } + 1
+        val span = TextSpan(match.range.first, match.range.last + 1)
+        Choice("$line: ${match.value}", span.start, preview = span)
+    }.toList()
+    if (todos.isEmpty()) message("No TODO here") else moveCaret(readChoice("TODO: ", todos))
+}
+```
+
+`occur` and `query-replace` in the standard library use it.
+
 ### Prompt completions and argument history
 
 `readString` takes two optional parameters for the prompt. `completions`

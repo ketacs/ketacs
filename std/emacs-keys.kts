@@ -22,6 +22,9 @@ bind("M-S-5", "query-replace", shadow = true)
 bind("C-s", "isearch-forward", shadow = true)
 bind("C-r", "isearch-backward", shadow = true)
 bind("M-s o", "occur", shadow = true)
+bind("M-g i", "imenu", shadow = true)
+bind("M-s h r", "highlight-regexp", shadow = true)
+bind("M-s h u", "unhighlight-regexp", shadow = true)
 
 // Editing.
 bind("C-x u", "undo", shadow = true)

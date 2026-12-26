@@ -132,6 +132,27 @@ interface CommandContext {
     suspend fun documentText(): String
 
     /**
+     * Shows [marks] in the current file, in every editor it is open in. They
+     * replace the marks shown earlier under the same [id], so an empty list
+     * removes them. Marks change no text and are gone when the editor closes
+     * or scripts are disabled.
+     *
+     * @throws CommandAbortException under the same conditions as
+     *   [documentText], or when an offset is outside the document.
+     */
+    suspend fun showMarks(id: String, marks: List<EditorMark>): Unit =
+        throw UnsupportedOperationException("This context cannot show marks")
+
+    /**
+     * The classes, functions and other declarations of the current file, in
+     * the order of the file. The list is empty when the IDE has no structure
+     * for the language. See also [symbolAtCaret].
+     *
+     * @throws CommandAbortException under the same conditions as [documentText].
+     */
+    suspend fun symbols(): List<CodeSymbol> = emptyList()
+
+    /**
      * Inserts [text] into the current document as one undo step.
      *
      * When a selection is active at the invocation's tracked target, the

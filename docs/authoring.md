@@ -208,6 +208,9 @@ The generated `init.kts` already contains this line, so the library commands joi
 | Command | What it does | Emacs key |
 |---|---|---|
 | `occur` | List the lines that contain a text and jump to one | M-s o |
+| `imenu` | Jump to a class, function or other declaration in this file | M-g i |
+| `highlight-regexp` | Color every match of a regular expression | M-s h r |
+| `unhighlight-regexp` | Remove the colors of `highlight-regexp` | M-s h u |
 | `query-replace` | Replace text match by match, asking each time | M-S-5 (M-%) |
 
 ### `std/processes.kts`
@@ -452,7 +455,55 @@ command("goto-todo", description = "Jump to a TODO in this file") {
 }
 ```
 
-`occur` and `query-replace` in the standard library use it.
+`occur`, `imenu` and `query-replace` in the standard library use it.
+
+### Marks in the editor
+
+`showMarks(id, marks)` shows something in the editor without changing the
+text. The marks replace the ones shown earlier under the same `id`, and an
+empty list removes them. They move along with the text and are gone when the
+editor closes or scripts are disabled.
+
+| Mark | What it shows |
+|---|---|
+| `EditorMark.Highlight(span, tooltip, look)` | The text in color, as `MarkLook.MATCH`, `WARNING` or `ERROR`. The tooltip is at its stripe next to the scrollbar. |
+| `EditorMark.LineHint(offset, text)` | Gray text after the end of the line |
+| `EditorMark.Gutter(offset, tooltip, command)` | An icon in the gutter. A click runs the command. |
+
+The hooks `onFileOpened` and `onAfterSave` have `showMarks` and
+`documentText` too, so a script can annotate every file you open:
+
+```kotlin
+fun longLines(text: String): List<EditorMark> {
+    var start = 0
+    return text.lines().mapNotNull { line ->
+        val end = start + line.length
+        val hint = EditorMark.LineHint(end, "${line.length} characters")
+        start = end + 1
+        hint.takeIf { line.length > 120 }
+    }
+}
+onFileOpened("long-lines") { showMarks("long-lines", longLines(documentText())) }
+onAfterSave("long-lines") { showMarks("long-lines", longLines(documentText())) }
+```
+
+### The code around the caret
+
+`symbols()` lists the classes, functions and other declarations of the file,
+for every language that has a Structure view in the IDE. `symbolAtCaret()` is
+the innermost one around the caret, and `symbolsAtCaret()` gives all of them
+from the outside in.
+
+```kotlin
+command("copy-test-filter", description = "Show the Gradle filter for the test at the caret") {
+    val names = symbolsAtCaret().map { it.name }
+    if (names.isEmpty()) message("No test here") else message("--tests '*${names.joinToString(".")}'")
+}
+```
+
+A symbol has a `name`, a `kind` such as `class` or `function`, the `span` of
+its text and the `nameOffset`. The words for the kinds differ between
+languages. For more than this, use the [native API](#native-ide-api-advanced).
 
 ### Prompt completions and argument history
 

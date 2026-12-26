@@ -35,6 +35,16 @@ interface FileHookContext : HookContext {
     val fileName: String
     /** The file's path as the IDE reports it. */
     val filePath: String
+
+    /** The text of the file as the editor has it now, or an empty text when the file is gone or is not text. */
+    suspend fun documentText(): String = ""
+
+    /**
+     * Shows [marks] in the editors of the file, like
+     * [CommandContext.showMarks]. A mark outside the text is left out,
+     * because the user can type while the hook runs.
+     */
+    suspend fun showMarks(id: String, marks: List<EditorMark>) {}
 }
 
 /** The context of a burst of file changes in one project. */

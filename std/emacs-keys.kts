@@ -4,6 +4,8 @@ bind("M-g g", "goto-line", shadow = true)
 bind("M-g M-g", "goto-line", shadow = true)
 bind("C-SPC", "set-mark-command", shadow = true)
 bind("C-x C-x", "exchange-point-and-mark", shadow = true)
+// Cancels the selection. Without one the IDE keeps the key.
+bind("C-g", "ide:EditorEscape", shadow = true)
 bind("C-w", "kill-region", shadow = true)
 bind("M-w", "kill-ring-save", shadow = true)
 bind("C-y", "yank", shadow = true)

@@ -387,6 +387,8 @@ The keys that move the caret run the IDE's own actions, so C-n and C-p also move
 | To the start or end of the line | C-a, C-e |
 | To the next or previous word | M-f, M-b |
 
+C-g cancels the selection in an editor, as Escape does. When nothing is selected, the IDE keeps its own meaning of the key.
+
 C-a does what the Home key does in your IDE: by default it stops at the first nonblank character before it goes to the start of the line. Where a word starts and ends is also the IDE's choice.
 
 A key is named by what it types without Shift on a us layout: the letters, the digits and `, . / ; ' [ ] \ = ` and the backquote. The colon is also a key, for layouts such as AZERTY that type it without Shift. A shifted character is written as S- and its key, so M-% is `M-S-5` and M-< is `M-S-,`. On another layout those keys may be elsewhere. A digit that needs Shift, as on AZERTY, is still just the digit, so C-x 3 works there too. The minus key has no name, because `-` separates the modifiers. Some desktops keep Alt+Space, so M-SPC may not arrive. Every binding is written with `shadow = true`, so the bound key wins over the IDE's own binding of the same keystroke in the IDE windows; your IDE keymap does not change. The generated `init.kts` carries the line commented out; remove the `//` to turn the keys on.

@@ -11,6 +11,9 @@ files that load when you save them, without a restart.
 
 ## A command is a few lines of Kotlin
 
+<video src="assets/demo.mp4" controls muted playsinline preload="metadata" width="100%"
+  aria-label="Writing a command in Kotlin, running it with its key, changing one word and running it again"></video>
+
 ```kotlin
 command("insert-todo", "Insert a TODO marker") {
     insert("TODO: ")

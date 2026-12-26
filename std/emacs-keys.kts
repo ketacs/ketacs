@@ -81,6 +81,7 @@ bind("M-:", "eval-expression", shadow = true)
 bind("C-u", "universal-argument", shadow = true)
 bind("C-x z", "repeat", shadow = true)
 
-// Recording a macro: C-x ( and C-x ) in Emacs, on a us layout.
+// Recording a macro: C-x ( and C-x ) in Emacs, on a us layout. C-x e replays it.
 bind("C-x S-9", "kmacro-start-macro", shadow = true)
 bind("C-x S-0", "kmacro-end-macro", shadow = true)
+bind("C-x e", "kmacro-end-and-call-macro", shadow = true)

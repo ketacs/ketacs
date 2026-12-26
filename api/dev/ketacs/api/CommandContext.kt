@@ -83,6 +83,20 @@ interface CommandContext {
     suspend fun execute(name: String, argument: String? = null)
 
     /**
+     * Runs the command [name] like [execute] and answers its prompts with
+     * [answers], in the order it asks. An answer is what the user would
+     * type: a text, a number, a path or the label of a choice. When the
+     * answers run out, or the command refuses one, it asks the user from
+     * there on.
+     *
+     * Two kinds of questions always go to the user and use no answer: the
+     * y-or-n questions of [confirm], and choices that show a place in the
+     * text. The prompts of a built-in command take no answers either.
+     */
+    suspend fun executeWith(name: String, vararg answers: String): Unit =
+        throw UnsupportedOperationException("This context cannot answer the prompts of a command")
+
+    /**
      * Dispatches a native IDE action against the initiating context. The
      * command continues from where the action leaves the text and the caret.
      */

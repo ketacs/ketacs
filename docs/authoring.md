@@ -551,7 +551,15 @@ The three selectors match the invocation that starts a key press: `whenLanguage`
 
 ## Styles
 
-Change the look of a part of Ketacs with `style`, most naturally in `init.kts`. Emacs calls this a face.
+Give the minibuffer other colors with one line in `init.kts`:
+
+```kotlin
+theme(Themes.ocean)
+```
+
+The themes are `Themes.amber`, `Themes.ocean` and `Themes.orchid`. Each has colors for light and for dark IDE themes.
+
+Change the look of one part with `style`. Emacs calls this a face.
 
 ```kotlin
 style(minibuffer.prompt) {
@@ -561,15 +569,34 @@ style(minibuffer.prompt) {
 }
 ```
 
-For now there is one part to style, `minibuffer.prompt`: the prompt in front of the text you type, such as `M-x`. Without a `style` call it has the link color of your IDE theme.
+| Part | What it is |
+|---|---|
+| `minibuffer.prompt` | the prompt in front of the text you type, such as `M-x` |
+| `minibuffer.candidates` | the names in the list, and the background of the list |
+| `minibuffer.selection` | the selected row, which has one text color |
+| `minibuffer.match` | the characters of a name that match what you typed |
+| `minibuffer.details` | the source and the description behind a name |
+| `minibuffer.keys` | the keys of a command, at the right edge |
 
 | Property | Sets |
 |---|---|
 | `foreground` | the text color, written as `#RRGGBB` |
 | `darkForeground` | the text color in dark themes; without it, `foreground` applies there too |
-| `bold` | whether the text is bold |
+| `background` | the color behind the text, for `candidates`, `selection` and `match` |
+| `darkBackground` | that color in dark themes; without it, `background` applies there too |
+| `bold` | whether the text is bold, except for `selection` |
 
-Each property is optional, and what you leave out keeps the look of the theme. When several scripts set the same property, the last one loaded wins: init first, then the files it loads. A change shows the next time the prompt opens after a reload, and removing the call brings the theme's look back.
+A theme of your own is a set of `style` calls. A `style` call after `theme` changes a part of it:
+
+```kotlin
+val mine = Theme {
+    style(minibuffer.prompt) { bold = true }
+    style(minibuffer.selection) { background = "#DDEEFF" }
+}
+theme(mine)
+```
+
+Each property is optional, and what you leave out keeps the look of the IDE theme. When several scripts set the same property, the last one loaded wins: init first, then the files it loads. A change shows the next time the prompt opens after a reload, and removing the call brings the theme's look back.
 
 An invalid color becomes a warning in the diagnostics view, and the rest of your scripts load as usual. Project scripts cannot change styles, because the prompt belongs to the whole IDE.
 

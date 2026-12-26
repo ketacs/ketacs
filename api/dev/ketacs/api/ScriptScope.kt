@@ -132,9 +132,9 @@ interface ScriptScope {
 
     /**
      * Changes the look of [target], a part of the Ketacs interface, for
-     * example `style(minibuffer.prompt) { foreground = "#3574F0" }`. The only
-     * target so far is `minibuffer.prompt`, the prompt in front of the text
-     * you type.
+     * example `style(minibuffer.prompt) { foreground = "#3574F0" }`. The
+     * targets are the properties of `minibuffer`, see [MinibufferStyles]. To
+     * change all of them at once, use [theme].
      *
      * [block] runs immediately, only to record what it sets on [StyleScope].
      * When several calls set the same thing of one target, the last one wins.

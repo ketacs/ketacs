@@ -242,6 +242,7 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `eval-expression` asks for Kotlin code, runs it once as the body of a command and shows the value of the last expression, so `documentText().length` shows the size of the file and `insert("x")` edits it. It needs enabled scripts, and the first use takes longer because it starts the compiler. The compile caches do not keep the code, but the prompt history does. A command that executes it does not wait for it.
 - `repeat` runs the last command that succeeded again. A command that asks for input asks again. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
 - `kmacro-start-macro`, `kmacro-end-macro`, `kmacro-end-and-call-macro` and `kmacro-name-last-macro` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
+- `explain-last-action` shows the last IDE action and the Kotlin that runs it, see [Explaining the last action](#explaining-the-last-action).
 
 `find-file` comes from the standard library as a script command instead of a
 built-in: it reads a path, opens the file when it exists and creates a missing
@@ -291,6 +292,21 @@ bind("C-c m", "add-modifier")
 ```
 
 The recording holds what you type, the completions you choose, IDE actions and Ketacs commands. A command that asked for input gets the same answers again, written as `executeWith("command", "answer")`. A yes or no question is always asked again. Mouse clicks cannot be replayed, so move the caret with the keyboard, and stay in one file: the macro works in the editor it starts in. What cannot be replayed stays visible as a comment.
+
+### Explaining the last action
+
+Click something in the IDE, or use a menu or a shortcut, and run `explain-last-action` to learn how a script does the same:
+
+```text
+Last action: Reformat Code
+
+Action ID: ReformatCode
+
+Kotlin:
+    executeAction("ReformatCode")
+```
+
+The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Create command** writes a command that runs the action and **Bind key** adds a key for it to `init.kts`. The actions you used before that one are listed too, and choosing one explains it instead. An action without an ID cannot run from a script, and the explanation says so. Ketacs keeps the last few actions in memory only.
 
 ### Reading and changing library commands
 

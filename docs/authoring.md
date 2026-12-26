@@ -703,6 +703,19 @@ onFilesChanged("note-change") {
 | `onFileOpened(id) { }` | after the IDE opened a file | `projectName`, `fileName`, `filePath`, `message`, `executeAction` |
 | `onAfterSave(id) { }` | after a file is saved in the IDE | `projectName`, `fileName`, `filePath`, `message`, `executeAction` |
 | `onFilesChanged(id) { }` | after project files changed on disk | `projectName`, `fileNames`, `filePaths`, `message`, `executeAction` |
+| `onBuildFinished(id) { }` | after a build of the IDE ended, such as Build Project | `projectName`, `succeeded`, `message`, `executeAction` |
+| `onRunFinished(id) { }` | after a run configuration ended: a program, tests or a Gradle task | `projectName`, `runName`, `exitCode`, `succeeded`, `message`, `executeAction` |
+| `onBranchChanged(id) { }` | after another git branch was checked out, in the IDE or in a terminal | `projectName`, `branch`, `previousBranch`, `message`, `executeAction` |
+| `onTimer(id, seconds = 60) { }` | every so many seconds, in every open project | `projectName`, `message`, `executeAction` |
+
+Every hook can also run a program in the project with `runProcess`:
+
+```kotlin
+onBranchChanged("update-submodules") {
+    runProcess("git", "submodule", "update", "--init")
+    message("Now on $branch")
+}
+```
 
 The `id` follows the command name rules and must be unique for its event within the script. A hook body may suspend but cannot prompt. Hooks run in the background, so a slow hook never blocks the IDE. Saves that arrive in a burst are collapsed into one run within 300 ms. A hook that fails three times in a row is turned off until its script loads again, and every failure is recorded in the diagnostics view. Reloading a script replaces its hooks, so a hook never runs twice for one event, and disabling scripts removes them all. Project scripts can register hooks too. They only see events of their own project.
 

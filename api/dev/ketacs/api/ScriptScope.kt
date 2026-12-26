@@ -240,4 +240,42 @@ interface ScriptScope {
     fun onFilesChanged(id: String, body: suspend FilesChangedHookContext.() -> Unit) {
         throw UnsupportedOperationException("This scope does not record hooks")
     }
+
+    /**
+     * Registers the hook [id] to run [body] after a build of the IDE ended,
+     * such as Build Project. A Gradle task that runs as a run configuration
+     * is reported by [onRunFinished]. The id and the rules for the body are
+     * as in [onFileOpened].
+     */
+    fun onBuildFinished(id: String, body: suspend BuildHookContext.() -> Unit) {
+        throw UnsupportedOperationException("This scope does not record hooks")
+    }
+
+    /**
+     * Registers the hook [id] to run [body] after the process of a run
+     * configuration ended: a program, tests or a Gradle task. The id and the
+     * rules for the body are as in [onFileOpened].
+     */
+    fun onRunFinished(id: String, body: suspend RunHookContext.() -> Unit) {
+        throw UnsupportedOperationException("This scope does not record hooks")
+    }
+
+    /**
+     * Registers the hook [id] to run [body] after another git branch was
+     * checked out, in the IDE or in a terminal. The id and the rules for the
+     * body are as in [onFileOpened].
+     */
+    fun onBranchChanged(id: String, body: suspend BranchHookContext.() -> Unit) {
+        throw UnsupportedOperationException("This scope does not record hooks")
+    }
+
+    /**
+     * Registers the hook [id] to run [body] every [seconds], in every open
+     * project the script is for. A run that takes longer skips turns, and a
+     * reload starts the interval over. The id and the rules for the body are
+     * as in [onFileOpened].
+     */
+    fun onTimer(id: String, seconds: Int, body: suspend HookContext.() -> Unit) {
+        throw UnsupportedOperationException("This scope does not record hooks")
+    }
 }

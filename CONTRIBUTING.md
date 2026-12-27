@@ -47,6 +47,22 @@ Then open `site/index.html` in your browser. While you are writing,
 A new page also needs a line under `nav` in `mkdocs.yml`. Every pull request
 is checked with `zensical build --strict`, which refuses broken links.
 
+### Writing about keys
+
+These rules hold for the documentation, the tutorial, the comments in the
+API and the texts on screen:
+
+1. Write a key of Ketacs the way Emacs does: `M-x`, `C-g`, `C-x C-s`.
+2. Write a key of the IDE the way the IDE does: Ctrl+Z. The notation then
+   also tells whose key it is.
+3. A key without a modifier is a word in a sentence: Enter, Tab, Escape. Use
+   `RET`, `TAB` and `ESC` in code and in a combination: `M-RET`, `S-TAB`.
+4. Give both the first time a page uses a combination with `M-`, because few
+   people know that one: "press `M-x` (Alt+X)".
+
+The reader finds the notation in the
+[authoring guide](docs/authoring.md#how-keys-are-written).
+
 ## What happens to a pull request
 
 This repository is where the library is developed. An accepted pull request

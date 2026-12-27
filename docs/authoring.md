@@ -2,7 +2,7 @@
 
 ## Quickstart
 
-1. Click the minibuffer, the line at the bottom of the window, and run `open-init`. Answer the trust question with `y`, or with `v` to read `init.kts` before you trust it. The generated `init.kts` binds **M-x** (Alt+X) to Ketacs, so the palette opens with **Alt+X** from that moment. You can also open **Tools → Execute Command**.
+1. Click the minibuffer, the line at the bottom of the window, and run `open-init`. Answer the trust question with `y`, or with `v` to read `init.kts` before you trust it. The generated `init.kts` binds **M-x** (Alt+X) to Ketacs, so the palette opens with **M-x** from that moment. This guide writes all keys of Ketacs [like that](#how-keys-are-written). You can also open **Tools → Execute Command**.
 2. Run `create-command`.
 3. Enter `insert-todo` and an optional description. Ketacs opens `commands/insert-todo.kts` with the caret in the body.
 4. Replace the generated `message` call with `insert("TODO: ")` and save. Wait for **Loaded insert-todo**.
@@ -312,7 +312,7 @@ The list shows your commands and those of the standard library. For an IDE actio
 
 ### Repeating, saving and binding earlier commands
 
-`command-history` lists the commands you ran, each with the answers you gave it, such as `goto-line "42"`. Type to filter by command or by answer. Enter runs the selected one again with the same answers, and a yes or no question is always asked again. Alt+Enter shows its Kotlin and lists what else you can do:
+`command-history` lists the commands you ran, each with the answers you gave it, such as `goto-line "42"`. Type to filter by command or by answer. Enter runs the selected one again with the same answers, and a yes or no question is always asked again. M-RET (Alt+Enter) shows its Kotlin and lists what else you can do:
 
 | Choice | What it does |
 |---|---|
@@ -342,7 +342,7 @@ command("line-count", description = "Evaluate documentText().lines().size") {
 }
 ```
 
-The code itself becomes the body, so you can go on from there. Code that edits and has no value is saved as you typed it. `bind-last-command` saves it with a key at once, and Alt+Enter in `command-history` does both for older code. **Edit and run** there opens the code in the prompt to change it first.
+The code itself becomes the body, so you can go on from there. Code that edits and has no value is saved as you typed it. `bind-last-command` saves it with a key at once, and M-RET in `command-history` does both for older code. **Edit and run** there opens the code in the prompt to change it first.
 
 ### Explaining the last action
 
@@ -476,7 +476,7 @@ A script may register several commands with `command(name, description = "") { �
 |---|---|
 | `message(text)` | Show a transient message. |
 | `project`, `file`, `hasEditor`, `selection`, `argument`, `prefixArgument` | Read invocation context, any supplied argument and the universal argument. |
-| `readString`, `readInt`, `readChoice`, `confirm` | Prompt in the minibuffer, with optional defaults; `readString` also takes advisory `completions` and an argument `history`, and every prompt takes a `help` text that F1 shows while the prompt is open. Escape or Ctrl+G cancels the command. |
+| `readString`, `readInt`, `readChoice`, `confirm` | Prompt in the minibuffer, with optional defaults; `readString` also takes advisory `completions` and an argument `history`, and every prompt takes a `help` text that F1 shows while the prompt is open. Escape or C-g cancels the command. |
 | `documentText()`, `currentLine()`, `caretOffset()` | Read the active document, the line at the tracked caret or the caret offset. |
 | `insert`, `replaceSelection`, `replaceRange`, `moveCaret` | Edit at the invocation's tracked target or use explicit UTF-16 offsets. |
 | `type(text)` | Type as the user does: the IDE indents new lines and closes brackets. `insert` puts in exactly the text. |
@@ -639,7 +639,7 @@ are advisory candidate rows: they are matched and ranked like `readChoice`
 labels, Tab completes like the palette, and Enter takes the selected row
 when the typed text matches it by the ranking rules, otherwise the typed
 text as is, so free text that matches no row is always accepted. `history`
-names an argument history: Alt+P and Alt+N browse earlier answers given
+names an argument history: M-p and M-n browse earlier answers given
 under the same key, newest first, and every accepted non-blank answer is
 recorded under it; blank answers and cancelled prompts are not recorded.
 Answers are kept per key, at most 50 per key, and a duplicate answer moves
@@ -757,7 +757,23 @@ unbind("M-i h")
 
 The examples start with `M-i` because the default keymap leaves it free. `C-c` and `C-x` are Copy and Cut there, so a binding on them stays inactive unless you add `shadow = true`, and then the key no longer copies or cuts.
 
-`C-` is Control, `M-` is Alt/Meta (Option on macOS), `S-` is Shift and `D-` is the platform Command/Meta modifier. A sequence is a whitespace-separated list of at most four strokes; named keys include `RET`, `TAB`, `ESC`, `SPC`, `DEL`, the arrow keys and `F1` to `F24`. The first stroke must carry `C`, `M` or `D`, or be `ESC` or a function key, so ordinary typing is never captured.
+### How keys are written
+
+Ketacs writes its keys the way Emacs does, in scripts, on screen and in this documentation:
+
+| Written | Press |
+|---|---|
+| `C-g` | Ctrl and G |
+| `M-x` | Alt and X (Option and X on macOS) |
+| `S-TAB` | Shift and Tab |
+| `D-k` | Command and K, on macOS |
+| `C-x C-s` | Ctrl and X, then Ctrl and S |
+
+A key written like Ctrl+Z belongs to the IDE, not to Ketacs. A key without a modifier is an ordinary word in a sentence, such as Enter or Escape, and has a short name in a script and in a combination, such as `RET` or `M-RET`.
+
+A sequence is a whitespace-separated list of at most four strokes; named keys include `RET`, `TAB`, `ESC`, `SPC`, `DEL`, the arrow keys and `F1` to `F24`. The first stroke must carry `C`, `M` or `D`, or be `ESC` or a function key, so ordinary typing is never captured.
+
+### When bindings are active
 
 Bindings are published with the reload that loads them, in load plan order: init first, then the files init loads in the order of the `load` calls. A sequence that is already bound to another command keeps that earlier binding, and the conflicting `bind` becomes a warning in the diagnostics view located at its file. `unbind` removes a binding from the script layer and never removes a native IDE shortcut. A binding may precede the command it targets.
 
@@ -769,7 +785,7 @@ A first stroke that your keymap already binds to an IDE action is reported in th
 
 **The IDE shows the keys that work.** While your bindings are active, the menus and tooltips of the IDE leave out a shortcut that a Ketacs binding took over, and they show your key for an IDE action you bound, such as `C-b` for `ide:EditorLeft`. Settings and other dialogs show your own keymap, because Ketacs keys do not work there, and a change you make in **Settings → Keymap** goes into your own keymap. This covers the global bindings. The bindings of a mode or a project work only in some places, so they do not change what the IDE shows.
 
-Run `describe-key` to learn which command a key sequence runs without running it: the prompt captures your strokes and echoes what the sequence runs. A Ketacs binding echoes `<sequence> runs <command>: <description>`, dropping the description part when the command has none. An IDE shortcut echoes `<sequence> runs <action text> (ide:<actionId>): <action description>`, where the text and description are the ones the palette shows for the action, and dropping the description part when the action has none or its description equals the text. A Ketacs binding on a sequence your keymap also binds echoes its Ketacs line followed by ` (shadows ide:<actionId>)`. A binding that is inactive because the IDE uses its first stroke echoes `<sequence> is bound to <command>, but the binding is inactive: the IDE uses <stroke> for ide:<actionId>`. A sequence that is a prefix, or that starts a two-stroke IDE shortcut of your keymap, waits for more strokes with the key prefix timeout, and a stroke that is both a complete IDE shortcut and the first stroke of another one reports the complete one at once, the shortcut IntelliJ runs. An unbound sequence echoes that it is not bound. After the echo, F1 opens the same details popup `describe-command` shows for the described command, Ketacs or `ide:`, and the echo line keeps its usual lifetime. Escape or Ctrl+G cancels without a trace, and afterwards it closes the details popup or hides the echo line. In the details popup your single-stroke bindings for moving the caret, setting the mark and copying work too, such as `C-n`, `C-SPC` and `M-w`.
+Run `describe-key` to learn which command a key sequence runs without running it: the prompt captures your strokes and echoes what the sequence runs. A Ketacs binding echoes `<sequence> runs <command>: <description>`, dropping the description part when the command has none. An IDE shortcut echoes `<sequence> runs <action text> (ide:<actionId>): <action description>`, where the text and description are the ones the palette shows for the action, and dropping the description part when the action has none or its description equals the text. A Ketacs binding on a sequence your keymap also binds echoes its Ketacs line followed by ` (shadows ide:<actionId>)`. A binding that is inactive because the IDE uses its first stroke echoes `<sequence> is bound to <command>, but the binding is inactive: the IDE uses <stroke> for ide:<actionId>`. A sequence that is a prefix, or that starts a two-stroke IDE shortcut of your keymap, waits for more strokes with the key prefix timeout, and a stroke that is both a complete IDE shortcut and the first stroke of another one reports the complete one at once, the shortcut IntelliJ runs. An unbound sequence echoes that it is not bound. After the echo, F1 opens the same details popup `describe-command` shows for the described command, Ketacs or `ide:`, and the echo line keeps its usual lifetime. Escape or C-g cancels without a trace, and afterwards it closes the details popup or hides the echo line. In the details popup your single-stroke bindings for moving the caret, setting the mark and copying work too, such as `C-n`, `C-SPC` and `M-w`.
 
 ## Context-specific bindings
 
@@ -949,7 +965,7 @@ letter your layout puts on a key. In the minibuffer input, characters typed
 with the AltGr combination now reach the input on every platform. Windows
 reports AltGr as Ctrl+Alt, and the key handler accepts that combination, so
 `@`, `{`, `[`, `\` and `|` type on AltGr layouts. On macOS the Option key
-types its characters (`Option+P` is `π`), and `Alt+P` and `Alt+N` keep their
+types its characters (`Option+P` is `π`), and `M-p` and `M-n` keep their
 prompt-history meaning without inserting the character the same press types.
 
 Key bindings do not work inside modal dialogs, and opening one cancels a

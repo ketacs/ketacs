@@ -22,13 +22,30 @@ create it, open it beside this file and run it.
 
 [ ] 1. Run open-init and answer y.
 
-From now on there is a faster way in: press Alt+X and the palette opens.
-Emacs calls this key M-x. Your init.kts binds it with this line:
+From now on there is a faster way in: press M-x and the palette opens.
+M-x is how Emacs writes a key: hold Alt (Option on a Mac) and press x.
+Ketacs writes its keys the same way, here and in your scripts:
+
+    M-x        hold Alt and press x
+    C-g        hold Ctrl and press g
+    S-TAB      hold Shift and press Tab
+    C-x C-s    two strokes: first C-x, then C-s
+
+Your init.kts binds M-x with this line:
 
     bind("M-x", "execute-command", shadow = true)
 
 shadow = true lets this binding win over the IDE's own Alt+X in the IDE
 windows without changing your IDE keymap.
+
+Are you here for the Emacs keys? Then remove the // in front of this line,
+at the end of init.kts:
+
+    // use(emacsKeys)
+
+Save the file with Ctrl+S, for the last time: from then on, C-x C-s saves
+and C-s searches. C-w now cuts, because C-x starts other keys. If you
+change your mind, put the // back and save.
 
 Your first command
 ==================
@@ -40,7 +57,7 @@ which is open now, and save the file:
         message("Hello")
     }
 
-Ketacs loads the file as soon as you save it. Press Alt+X, type hello and
+Ketacs loads the file as soon as you save it. Press M-x, type hello and
 press Enter: the message "Hello" appears at the bottom of the window.
 
 [ ] 2. Run hello.
@@ -57,11 +74,11 @@ the list narrows as you type: names that start with your query rank
 first, then the other matches, and an exact match wins. With an empty
 query, your recent successful commands lead the list.
 
-Move through the list with Up and Down, or with Ctrl+P and Ctrl+N;
-Shift+Tab also moves up. Page Up and Page Down move by a screenful. Tab
-completes the input to the unique row or to the common prefix of the
+Move through the list with Up and Down, or with C-p (previous) and C-n
+(next). S-TAB also moves up. Page Up and Page Down move by a screenful.
+Tab completes the input to the unique row or to the common prefix of the
 matches, and otherwise selects the next row. Enter runs the selected
-row. F1 describes the selected row without running it. Escape or Ctrl+G
+row. F1 describes the selected row without running it. Escape or C-g
 cancels the palette.
 
 [ ] 3. Open the palette and run any command from it.
@@ -75,7 +92,7 @@ shortcuts, load status and availability. describe-key captures key
 strokes and echoes the command the sequence runs, without running it.
 
 [ ] 4. Run describe-command, type describe-key and press Enter.
-[ ] 5. Run describe-key and press Alt+X.
+[ ] 5. Run describe-key and press M-x.
 
 Pressing F1 on a palette row shows the same details as describe-command.
 
@@ -85,7 +102,7 @@ Repeating yourself
 The recent successful commands at the top of the palette are the ones
 you reach for most. command-history opens a browsable list of your
 recent invocations; selecting a row runs that command again. While the
-palette is open, Alt+P and Alt+N walk your successful history into the
+palette is open, M-p and M-n walk your successful history into the
 input.
 
 [ ] 6. Run command-history.
@@ -94,10 +111,10 @@ Your commands and the IDE's
 ===========================
 
 The palette has three scopes, and the prompt shows which one is active.
-M-x lists your commands: the built-ins and your scripts. Press Alt+X
+M-x lists your commands: the built-ins and your scripts. Press M-x
 again to cycle the scope: M-x ide lists the IDE actions, and M-x all
 lists both. In the M-x scope, a query that also matches IDE actions
-shows a hint row below the list: how many actions match and that Alt+X
+shows a hint row below the list: how many actions match and that M-x
 shows them.
 
 You can also jump straight to the IDE view by typing the prefix ide: in
@@ -115,11 +132,15 @@ Keys
 
 Your scripts can bind keys to commands. bind("M-i r", "reload-scripts")
 binds M-i r to the command reload-scripts. Put the line in init.kts and
-run reload-scripts once by name. From then on the key does it. In the
-notation, C- is Control, M- is Alt, S- is Shift and D- is Command on
-macOS; named keys include RET, TAB, ESC, SPC, DEL, the arrow keys and F1
-to F24. list-keybindings shows the table of the bindings your scripts
-published.
+run reload-scripts once by name. From then on the key does it: press
+M-i, then r.
+
+You know C-, M- and S- by now. On a Mac there is also D- for Command.
+Named keys have short names: RET is Enter, SPC is the space bar, and
+there are TAB, ESC, DEL, the arrow keys and F1 to F24. When a key is
+written like Ctrl+Z instead, it is a key of the IDE and not of Ketacs.
+
+list-keybindings shows the table of the bindings your scripts published.
 
 [ ] 9. Run list-keybindings.
 

@@ -27,12 +27,12 @@ Start with the [authoring guide](authoring.md). A good first hour:
    `kmacro-start-macro`. Edit a line, watch the Macro tab write the code, make
    a text interactive and save the macro with a key. Then select some lines
    and try `apply-to-lines` with the new command.
-4. **What you did before.** Alt+Enter in `command-history` changes, saves or
-   binds an earlier command, `explain-last-action` shows the Kotlin for a
+4. **What you did before.** M-RET (Alt+Enter) in `command-history` changes,
+   saves or binds an earlier command, `explain-last-action` shows the Kotlin for a
    click in the IDE, and `save-last-command` keeps what you tried with
    `eval-expression`.
 5. **Prompts.** Write a command that calls `readString`, `readChoice`,
-   `readInt` or `confirm`. Try `completions`, `history` (Alt+P and Alt+N)
+   `readInt` or `confirm`. Try `completions`, `history` (M-p and M-n)
    and `help` (F1 in the prompt).
 6. **Key bindings.** `bind("M-i h", "hello")` in a script. Press `M-i` and
    wait for the list of continuations. Use `describe-key` and
@@ -55,7 +55,7 @@ Start with the [authoring guide](authoring.md). A good first hour:
   is meant to be Linux only, but no check has run there.
 - **Keyboards.** AZERTY, AltGr layouts and IdeaVim are not verified.
   The minibuffer types AltGr characters on Windows and Option characters on
-  macOS, and Alt+P and Alt+N keep their history meaning on macOS; unit tests
+  macOS, and M-p and M-n keep their history meaning on macOS; unit tests
   simulate both platforms, but no Windows or macOS machine has run the checks.
 - **Android projects.** Android Studio is verified with a plain project;
   a project that needs a Gradle sync is not.

@@ -17,7 +17,7 @@ import java.nio.file.Path
  * time; a command that prompts while another command's prompt is open fails
  * with a [CommandAbortException].
  *
- * Escape or Ctrl+G during a prompt cancels the whole command: the suspended
+ * Escape or C-gduring a prompt cancels the whole command: the suspended
  * call throws [CancellationException] and the coroutine is cancelled, the
  * prompt closes, focus returns to the component the command was invoked
  * from and nothing is echoed. Cancellation is not an ordinary failure: a
@@ -317,8 +317,8 @@ interface CommandContext {
      * `readChoice` labels; Tab completes like the palette, and Enter takes
      * the selected row when the typed text matches it by the ranking rules,
      * otherwise the typed text as is, because free text that matches no row
-     * is always accepted. [history] names an argument history: Alt+P and
-     * Alt+N browse earlier answers given under the same key, newest first,
+     * is always accepted. [history] names an argument history: M-p and
+     * M-n browse earlier answers given under the same key, newest first,
      * and every accepted answer is recorded under it; blank answers and
      * cancelled prompts are not recorded. Answers are kept per key, at most
      * 50 per key, and a duplicate answer moves to the front.
@@ -327,7 +327,7 @@ interface CommandContext {
      * dialog; without [help] it shows the running command's own details.
      * The prompt stays open and keeps its input either way.
      *
-     * Escape or Ctrl+G cancels the command: this call throws
+     * Escape or C-gcancels the command: this call throws
      * [CancellationException] and the coroutine is cancelled; the cancellation
      * must propagate (see the interface documentation).
      */
@@ -352,7 +352,7 @@ interface CommandContext {
      * open; otherwise Enter returns the typed path, or the selected row when
      * the typed name is not itself a row. The answer is absolute, with `~`
      * expanded. The file need not exist.
-     * Escape or Ctrl+G cancels the command (CancellationException).
+     * Escape or C-gcancels the command (CancellationException).
      */
     suspend fun readPath(prompt: String, initial: String? = null): String =
         readString(prompt)
@@ -378,7 +378,7 @@ interface CommandContext {
      * dialog; without [help] it shows the running command's own details.
      * The prompt stays open and keeps its input either way.
      *
-     * Escape or Ctrl+G cancels the command: this call throws
+     * Escape or C-gcancels the command: this call throws
      * [CancellationException] and the coroutine is cancelled; the cancellation
      * must propagate (see the interface documentation).
      */
@@ -400,7 +400,7 @@ interface CommandContext {
      * dialog; without [help] it shows the running command's own details.
      * The prompt stays open and keeps its input either way.
      *
-     * Escape or Ctrl+G cancels the command: this call throws
+     * Escape or C-gcancels the command: this call throws
      * [CancellationException] and the coroutine is cancelled; the cancellation
      * must propagate (see the interface documentation).
      */
@@ -423,7 +423,7 @@ interface CommandContext {
      * dialog; without [help] it shows the running command's own details.
      * The prompt stays open and keeps its input either way.
      *
-     * Escape or Ctrl+G cancels the command: this call throws
+     * Escape or C-gcancels the command: this call throws
      * [CancellationException] and the coroutine is cancelled; the cancellation
      * must propagate (see the interface documentation).
      */

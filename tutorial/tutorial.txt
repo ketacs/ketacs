@@ -16,9 +16,9 @@ after you closed it, the command opens a fresh copy.
 
 Click the line at the bottom of the window and the command palette opens
 above it. Type open-init and press Enter. Ketacs asks whether you trust
-your script folder, because scripts run with your IDE's permissions.
-Answer v to read the init script first, or y to create it, open it and
-run it.
+your script folder, .ketacs in your home folder, because scripts run with
+your IDE's permissions. Answer v to read the init script first, or y to
+create it, open it beside this file and run it.
 
 [ ] 1. Run open-init and answer y.
 

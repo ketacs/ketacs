@@ -76,8 +76,8 @@ query, your recent successful commands lead the list.
 
 Move through the list with Up and Down, or with C-p (previous) and C-n
 (next). S-TAB also moves up. Page Up and Page Down move by a screenful.
-Tab completes the input to the unique row or to the common prefix of the
-matches, and otherwise selects the next row. Enter runs the selected
+Tab completes what you typed as far as the names that start with it are
+the same, and otherwise selects the next row. Enter runs the selected
 row. F1 describes the selected row without running it. Escape or C-g
 cancels the palette.
 

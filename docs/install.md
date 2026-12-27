@@ -5,14 +5,15 @@ such as IntelliJ IDEA 2026.2. There is nothing else to install.
 
 ## Install
 
-1. In the IDE open **Settings → Plugins**, choose the gear menu, **Install
-   Plugin from Disk...**, and select `Ketacs.zip`. Do not unpack it.
-   Restart when asked.
+1. In the IDE open **Settings → Plugins → Marketplace**, search for
+   **Ketacs** and choose **Install**. Restart when asked. You can also start
+   from the
+   [Ketacs page on JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37708-ketacs).
 2. Open **Tools → Execute Command** to open the minibuffer at the bottom of
    the window.
-3. Run `enable-scripts` and approve the script folder if you trust its
-   contents. Scripts run with your own permissions, so they stay off until
-   you approve them.
+3. Run `open-init` and approve the script folder, `.ketacs` in your home
+   folder. Scripts run with your own permissions, so they stay off until you
+   approve them. Your configuration, `init.kts`, then opens in the editor.
 4. Run `tutorial` for a guided tour, or continue with the
    [authoring guide](authoring.md).
 

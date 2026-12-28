@@ -8,7 +8,7 @@
 4. Replace the generated `message` call with `insert("TODO: ")` and save. Wait for **Loaded insert-todo**.
 5. Focus a writable editor and run `insert-todo` from the palette. The insertion is undoable with the IDE's normal Undo command.
 
-Run **`describe-option`** (C-h v with Emacs keys) to explore settings. Try `hide`, `status bar`, `color` or `folder`. Select a row and press Enter to see the current value, default and a Kotlin example. **Copy and open init.kts** lets you paste the example where you want it. Edit an existing block if you already have one. Save to reload. With scripts off you can still browse and copy examples.
+Run **`describe-option`** (C-h v with Emacs keys) to explore settings. Try `hide`, `status bar`, `color` or `folder`. Select a row and press Enter to see the current value, default and a Kotlin example in [the help buffer](#the-help-buffer). Press **w** to copy the example and **e** to edit your init.
 
 Use `edit-command` to return to a loaded script. Use `describe-command` to see its ID, description, aliases, source, requirements, shortcuts, load status, generation and contextual availability. Built-ins and IDE actions show identifying information when selected in `edit-command`. Use `describe-key` to learn which command a key sequence runs: the prompt captures your strokes and echoes the command it runs, with its description, without running it.
 
@@ -42,6 +42,26 @@ use(standardCommands)
 ```
 
 Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include `goto-test`, which switches between a file and its test, `create-branch`, which makes a git branch from a ticket and its title, selection uppercasing, an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
+
+## The help buffer
+
+Ketacs opens one read-only **\*Ketacs Help\*** tab per project. You can move through it, select text and copy as in any editor. Follow a link by clicking it or moving to it with Tab and pressing Enter. The line above the text shows the main keys.
+
+| Key | Action |
+|---|---|
+| q, Escape or C-g | Close help and return to the previous editor |
+| Tab / Shift+Tab | Move to the next / previous link |
+| Enter | Follow the link at the caret |
+| l / r | Go back / forward in help history |
+| g | Refresh the page by hand, as in Emacs |
+| w | Copy the Kotlin example on an option page |
+| e | Open the option in `init.kts` when scripts are enabled |
+
+For example, run `describe-option`, type `hide` and press Enter. Press w, then e. Ketacs looks for a direct assignment in the matching block of `init.kts`. If it cannot find one, it goes to the block or the end of the file. Edit an existing assignment or paste the example, then save. Ketacs never inserts the example for you. Return to the help tab to check the loaded value: the page updates itself after every reload. You can browse and copy examples even when scripts are off.
+
+The **Defined in** link opens the Kotlin API declaration. Related options open in the same help tab. To browse the whole list again, follow the `describe-option` command link.
+
+`describe-command` links to the source file of a script and the keys bound to it. `describe-key` links back to the command without running it. `describe-mode` lists the active modes and effective bindings for the original editor. Follow a key or command to inspect it in that same context.
 
 ## Script trust and portability
 
@@ -791,7 +811,7 @@ A first stroke that your keymap already binds to an IDE action is reported in th
 
 **The IDE shows the keys that work.** While your bindings are active, the menus and tooltips of the IDE leave out a shortcut that a Ketacs binding took over, and they show your key for an IDE action you bound, such as `C-b` for `ide:EditorLeft`. Settings and other dialogs show your own keymap, because Ketacs keys do not work there, and a change you make in **Settings → Keymap** goes into your own keymap. This covers the global bindings. The bindings of a mode or a project work only in some places, so they do not change what the IDE shows.
 
-Run `describe-key` to learn which command a key sequence runs without running it: the prompt captures your strokes and echoes what the sequence runs. A Ketacs binding echoes `<sequence> runs <command>: <description>`, dropping the description part when the command has none. An IDE shortcut echoes `<sequence> runs <action text> (ide:<actionId>): <action description>`, where the text and description are the ones the palette shows for the action, and dropping the description part when the action has none or its description equals the text. A Ketacs binding on a sequence your keymap also binds echoes its Ketacs line followed by ` (shadows ide:<actionId>)`. A binding that is inactive because the IDE uses its first stroke echoes `<sequence> is bound to <command>, but the binding is inactive: the IDE uses <stroke> for ide:<actionId>`. A sequence that is a prefix, or that starts a two-stroke IDE shortcut of your keymap, waits for more strokes with the key prefix timeout, and a stroke that is both a complete IDE shortcut and the first stroke of another one reports the complete one at once, the shortcut IntelliJ runs. An unbound sequence echoes that it is not bound. After the echo, F1 opens the same details popup `describe-command` shows for the described command, Ketacs or `ide:`, and the echo line keeps its usual lifetime. Escape or C-g cancels without a trace, and afterwards it closes the details popup or hides the echo line. In the details popup your single-stroke bindings for moving the caret, setting the mark and copying work too, such as `C-n`, `C-SPC` and `M-w`.
+Run `describe-key` to learn which command a key sequence runs without running it: the prompt captures your strokes and echoes what the sequence runs. A Ketacs binding echoes `<sequence> runs <command>: <description>`, dropping the description part when the command has none. An IDE shortcut echoes `<sequence> runs <action text> (ide:<actionId>): <action description>`, where the text and description are the ones the palette shows for the action, and dropping the description part when the action has none or its description equals the text. A Ketacs binding on a sequence your keymap also binds echoes its Ketacs line followed by ` (shadows ide:<actionId>)`. A binding that is inactive because the IDE uses its first stroke echoes `<sequence> is bound to <command>, but the binding is inactive: the IDE uses <stroke> for ide:<actionId>`. A sequence that is a prefix, or that starts a two-stroke IDE shortcut of your keymap, waits for more strokes with the key prefix timeout, and a stroke that is both a complete IDE shortcut and the first stroke of another one reports the complete one at once, the shortcut IntelliJ runs. An unbound sequence echoes that it is not bound. The help buffer also shows the binding and links to the command. After the echo, F1 opens the same details popup `describe-command` shows for the described command, Ketacs or `ide:`, and the echo line keeps its usual lifetime. Escape or C-g cancels without a trace, and afterwards it closes the details popup or hides the echo line. In the details popup your single-stroke bindings for moving the caret, setting the mark and copying work too, such as `C-n`, `C-SPC` and `M-w`.
 
 ## Context-specific bindings
 

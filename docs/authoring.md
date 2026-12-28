@@ -8,6 +8,8 @@
 4. Replace the generated `message` call with `insert("TODO: ")` and save. Wait for **Loaded insert-todo**.
 5. Focus a writable editor and run `insert-todo` from the palette. The insertion is undoable with the IDE's normal Undo command.
 
+Run **`describe-option`** (C-h v with Emacs keys) to explore settings. Try `hide`, `status bar`, `color` or `folder`. Select a row and press Enter to see the current value, default and a Kotlin example. **Copy and open init.kts** lets you paste the example where you want it. Edit an existing block if you already have one. Save to reload. With scripts off you can still browse and copy examples.
+
 Use `edit-command` to return to a loaded script. Use `describe-command` to see its ID, description, aliases, source, requirements, shortcuts, load status, generation and contextual availability. Built-ins and IDE actions show identifying information when selected in `edit-command`. Use `describe-key` to learn which command a key sequence runs: the prompt captures your strokes and echoes the command it runs, with its description, without running it.
 
 Run `tutorial` to open the Ketacs tutorial: a practice document of fourteen steps that tick themselves as you do them, covering your first command, the palette, help and history, the scope cycle, key bindings, the init script, features, project scripts and the standard library. Come back to it at any time with `tutorial`; while the document is open the command focuses it, and after you closed it the command opens a fresh copy.
@@ -20,6 +22,10 @@ Run `open-init` to open the root's `init.kts`. Only this file runs by itself. Ke
 // not changed. Pick another key by editing "M-x", or give Alt+X back to
 // the IDE by deleting this line or writing shadow = false.
 bind("M-x", "execute-command", shadow = true)
+
+// M-x describe-option lists settings and examples. To hide the line when idle,
+// uncomment the next line. M-x still opens the minibuffer.
+// minibuffer { autoHide = true }
 
 // create-command writes new commands into this folder, and the folder
 // loads with this file.
@@ -119,7 +125,7 @@ use(createCommand) {
 }
 ```
 
-Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `reload-scripts`, `show-diagnostics`, `open-init`, `enable-scripts`, `disable-scripts`, `tutorial` and `open-docs`.
+Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `describe-option`, `reload-scripts`, `show-diagnostics`, `open-init`, `enable-scripts`, `disable-scripts`, `tutorial` and `open-docs`.
 
 ## Standard library
 
@@ -371,7 +377,7 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 |---|---|
 | `isearch-forward`, `isearch-backward` | C-s, C-r |
 | `switch-to-buffer`, `kill-buffer` | C-x b, C-x k |
-| `describe-key`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h w, C-h a, C-h m |
+| `describe-key`, `describe-option`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h v, C-h w, C-h a, C-h m |
 | `universal-argument`, `repeat` | C-u, C-x z |
 | `kmacro-start-macro`, `kmacro-end-macro` | C-x S-9 (C-x `(`), C-x S-0 (C-x `)`) |
 | `kmacro-end-and-call-macro` | C-x e |

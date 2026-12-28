@@ -69,10 +69,14 @@ Start with the [authoring guide](authoring.md). A good first hour:
 
 ## Reporting problems and ideas
 
-Ketacs sends nothing anywhere: no telemetry, no crash reports, no
+Ketacs sends nothing by itself: no telemetry, no automatic crash reports, no
 network calls of its own. (`install-scripts` and `update-scripts` run your
 git to download scripts, only when you run them.) Feedback comes only from
 what you choose to send.
+
+When the IDE shows an error in Ketacs, **Report to the Ketacs Team** in the
+error dialog opens a new GitHub issue in your browser, with the versions and
+the stack trace filled in. Read it before you submit it: issues are public.
 
 Write to [support@ketacs.dev](mailto:support@ketacs.dev) and include:
 

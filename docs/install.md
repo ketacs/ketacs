@@ -14,7 +14,7 @@ such as IntelliJ IDEA 2026.2. There is nothing else to install.
 3. Run `open-init` and approve the script folder, `.ketacs` in your home
    folder. Scripts run with your own permissions, so they stay off until you
    approve them. Your configuration, `init.kts`, then opens in the editor.
-4. Run `help-with-tutorial` for a guided tour, or continue with the
+4. Run `tutorial-start` for a guided tour, or continue with the
    [authoring guide](authoring.md).
 
 ## Uninstall

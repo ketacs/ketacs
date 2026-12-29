@@ -12,7 +12,7 @@ Run **`describe-option`** (C-h v with Emacs keys) to explore settings. Try `hide
 
 Use `edit-command` to return to a loaded script. Use `describe-command` to see its ID, description, aliases, source, requirements, shortcuts, load status, generation and contextual availability. Built-ins and IDE actions show identifying information when selected in `edit-command`. Use `describe-key` to learn which command a key sequence runs: the prompt captures your strokes and echoes the command it runs, with its description, without running it.
 
-Run `help-with-tutorial` (C-h t with Emacs keys) to open the guided tutorial. Press `p` for the previous step or `n` for the next. The line at the top shows the fourteen steps, with `#` for a completed step and `-` for an open one. Click an underlined command to run it or type it in the palette. The tutorial checks off exercises as you do them and remembers your progress across IDE restarts. Run `tutorial-reset` to clear the checkmarks.
+Run `tutorial-start` (C-h t with Emacs keys) to open the guided tutorial. Press `p` for the previous step or `n` for the next. The line at the top shows the fourteen steps, with `#` for a completed step and `-` for an open one. Click an underlined command to run it or type it in the palette. The tutorial checks off exercises as you do them and remembers your progress across IDE restarts. Run `tutorial-reset` to clear the checkmarks.
 
 Run `open-init` to open the root's `init.kts`. Only this file runs by itself. Ketacs creates the init when you approve the root, or when you answer the trust question with `v`, which opens it without enabling anything; it explains the model in comments, binds M-x and turns on the default features:
 
@@ -156,7 +156,7 @@ use(createCommand) {
 }
 ```
 
-Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `describe-option`, `reload-scripts`, `show-diagnostics`, `open-init`, `enable-scripts`, `disable-scripts`, `help-with-tutorial` and `open-docs`.
+Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `describe-option`, `reload-scripts`, `show-diagnostics`, `open-init`, `enable-scripts`, `disable-scripts`, `tutorial-start` and `open-docs`.
 
 ## Standard library
 
@@ -414,7 +414,7 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | `isearch-forward`, `isearch-backward` | C-s, C-r |
 | `list-buffers` | C-x C-b |
 | `switch-to-buffer`, `kill-buffer` | C-x b, C-x k |
-| `help-with-tutorial` | C-h t |
+| `tutorial-start` | C-h t |
 | `describe-key`, `describe-option`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h v, C-h w, C-h a, C-h m |
 | `universal-argument`, `repeat` | C-u, C-x z |
 | `macro-start`, `macro-end` | C-x (, C-x ) |

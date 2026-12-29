@@ -11,7 +11,7 @@ This repository holds the open part of Ketacs, and its issue tracker.
 | `api/` | The script API: everything a script can call |
 | `std/` | The standard library, the commands that come with Ketacs |
 | `examples/` | The example scripts of `copy-example` |
-| `tutorial/` | The text of the `help-with-tutorial` command |
+| `tutorial/` | The text of the `tutorial-start` command |
 | `docs/` | The user documentation of [docs.ketacs.dev](https://docs.ketacs.dev) |
 
 Start with [installing Ketacs](docs/install.md) or the

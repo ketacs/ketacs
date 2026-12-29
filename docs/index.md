@@ -47,7 +47,7 @@ insertion is one undo step.
 | fix a script that does not load | [Troubleshooting](authoring.md#troubleshooting) |
 | test the beta or report a problem | [Ketacs 0.5 beta](beta.md) |
 
-Inside the IDE, run `help-with-tutorial` for a guided tour. Run `browse-examples` for a [Kotlin cookbook](authoring.md#browse-examples), including how to [build an interactive buffer](authoring.md#interactive-editor-buffers).
+Inside the IDE, run `tutorial-start` for a guided tour. Run `browse-examples` for a [Kotlin cookbook](authoring.md#browse-examples), including how to [build an interactive buffer](authoring.md#interactive-editor-buffers).
 
 ## Before you turn scripts on
 

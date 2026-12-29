@@ -250,6 +250,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `highlight-add` | Color every match of a regular expression | M-s h r |
 | `highlight-remove` | Remove the colors of `highlight-add` | M-s h u |
 | `replace-regex` | Replace every match of a regular expression, with a [preview](#previewing-an-edit) | |
+| `replace-string` | Replace every match of a text, with a [preview](#previewing-an-edit) | |
 | `replace-ask` | Replace text match by match, asking each time | M-% |
 
 ### `std/processes.kts`

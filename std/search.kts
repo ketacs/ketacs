@@ -131,6 +131,39 @@ command("replace-regex", description = "Replace every match of a regular express
     message(if (changes == 1) "1 change" else "$changes changes")
 }
 
+// Replace every match of a text in the selection, or from the caret to the end
+// of the file, without asking, like Emacs replace-string. The match is case
+// sensitive and both prompts are literal. The editor shows every change while
+// you type the new text.
+command("replace-string", description = "Replace every match of a text") {
+    if (!hasEditor) {
+        message("No editor")
+        return@command
+    }
+    // An edit that does nothing refuses a read-only file before any question.
+    edit("replace-string") {}
+    val from = readString("Replace string: ", history = "replace-string-from")
+    if (from.isEmpty()) {
+        message("Nothing to replace")
+        return@command
+    }
+    val text = documentText()
+    val part = selectionSpan() ?: TextSpan(caretOffset(), text.length)
+    fun next(start: Int) = text.indexOf(from, start)
+    val matches = generateSequence(next(part.start)) { next(it + from.length) }
+        .takeWhile { it >= 0 && it + from.length <= part.end }
+        .map { TextSpan(it, it + from.length) }
+        .toList()
+    if (matches.isEmpty()) {
+        message("No match for $from")
+        return@command
+    }
+    val changes = previewReplace("Replace $from with: ", history = "replace-string-to") { typed ->
+        matches.map { Replacement(it, typed) }
+    }
+    message(if (changes == 1) "1 change" else "$changes changes")
+}
+
 // Replace text match by match, asking each time, like Emacs query-replace.
 // The match is searched case sensitively and forward from the caret only,
 // with no wrap around the end of the document; both prompts are literal

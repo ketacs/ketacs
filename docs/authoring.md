@@ -246,7 +246,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | Command | What it does | Emacs key |
 |---|---|---|
 | `occur` | List the lines that contain a text and jump to one | M-s o |
-| `imenu` | Jump to a class, function or other declaration in this file | M-g i |
+| `goto-symbol` | Jump to a class, function or other declaration in the current file. The Emacs name `imenu` also works. | M-g i |
 | `highlight-add` | Color every match of a regular expression | M-s h r |
 | `highlight-remove` | Remove the colors of `highlight-add` | M-s h u |
 | `replace-regex` | Replace every match of a regular expression, with a [preview](#previewing-an-edit) | |
@@ -741,7 +741,7 @@ command("goto-todo", description = "Jump to a TODO in this file") {
 }
 ```
 
-`occur`, `imenu` and `replace-ask` in the standard library use it. A choice
+`occur`, `goto-symbol` and `replace-ask` in the standard library use it. A choice
 about several places takes them as a list in `previews`, as `select-code` does.
 
 ### Previewing a choice

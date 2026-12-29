@@ -38,7 +38,8 @@ command("occur", description = "List lines in this file that contain the text yo
 
 // Pick a class, function or other declaration of this file, like Emacs imenu.
 // The editor shows the selected one before the caret goes there.
-command("imenu", description = "Jump to a class, function or other declaration in this file") {
+command("goto-symbol",
+    description = "Jump to a class, function or other declaration in the current file") {
     if (!hasEditor) {
         message("No editor")
         return@command
@@ -56,6 +57,8 @@ command("imenu", description = "Jump to a class, function or other declaration i
     }
     moveCaret(readChoice("Go to: ", rows))
 }
+
+alias("imenu", "goto-symbol", description = "Emacs alias for goto-symbol")
 
 // Color every match of a regular expression in this file until
 // highlight-remove, like Emacs highlight-regexp. A new one replaces the old.

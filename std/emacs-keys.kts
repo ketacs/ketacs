@@ -21,9 +21,7 @@ bind("C-h v", "describe-option", shadow = true)
 bind("C-h w", "where-is", shadow = true)
 bind("C-h a", "apropos-command", shadow = true)
 bind("C-h m", "describe-mode", shadow = true)
-// The stroke model maps virtual keys only, so the Emacs M-% chord is bound
-// as the shifted digit it types on the us layout: Alt+Shift+5.
-bind("M-S-5", "query-replace", shadow = true)
+bind("M-%", "query-replace", shadow = true)
 bind("C-s", "isearch-forward", shadow = true)
 bind("C-r", "isearch-backward", shadow = true)
 bind("M-s o", "occur", shadow = true)
@@ -66,28 +64,25 @@ bind("C-x 1", "delete-other-windows", shadow = true)
 bind("C-x 2", "split-window-below", shadow = true)
 bind("C-x 3", "split-window-right", shadow = true)
 
-// Punctuation. A shifted character is S- and its key on a us layout: M-S-, is M-<.
+// Punctuation. The character is the one the key types, on any layout.
 bind("M-;", "comment-dwim", shadow = true)
 bind("M-.", "goto-definition", shadow = true)
-bind("M-S-/", "find-references", shadow = true)
-bind("M-S-,", "beginning-of-buffer", shadow = true)
-bind("M-S-.", "end-of-buffer", shadow = true)
-bind("M-S-6", "join-line", shadow = true)
+bind("M-?", "find-references", shadow = true)
+bind("M-<", "beginning-of-buffer", shadow = true)
+bind("M->", "end-of-buffer", shadow = true)
+bind("M-^", "join-line", shadow = true)
 bind("M-/", "dabbrev-expand", shadow = true)
+bind("M-!", "shell-command", shadow = true)
 
-// M-! in Emacs.
-bind("M-S-1", "shell-command", shadow = true)
-
-// Kotlin code to run once: M-: in Emacs. On AZERTY the colon has its own key.
-bind("M-S-;", "eval-expression", shadow = true)
+// Kotlin code to run once.
 bind("M-:", "eval-expression", shadow = true)
 
 // The argument of the next command, and the last command again.
 bind("C-u", "universal-argument", shadow = true)
 bind("C-x z", "repeat", shadow = true)
 
-// Recording a macro: C-x ( and C-x ) in Emacs, on a us layout. C-x e replays it.
-bind("C-x S-9", "kmacro-start-macro", shadow = true)
-bind("C-x S-0", "kmacro-end-macro", shadow = true)
+// Recording a macro. C-x e replays it.
+bind("C-x (", "kmacro-start-macro", shadow = true)
+bind("C-x )", "kmacro-end-macro", shadow = true)
 bind("C-x e", "kmacro-end-and-call-macro", shadow = true)
 bind("C-x C-k r", "apply-macro-to-region-lines", shadow = true)

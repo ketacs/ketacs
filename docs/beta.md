@@ -53,7 +53,10 @@ Start with the [authoring guide](authoring.md). A good first hour:
 
 - **Platforms.** Windows, macOS and Wayland are not verified yet. Nothing
   is meant to be Linux only, but no check has run there.
-- **Keyboards.** AZERTY, AltGr layouts and IdeaVim are not verified.
+- **Keyboards.** Keys are matched by the character they type, checked with
+  Belgian AZERTY key events on Linux (X11 and Wayland). Other layouts and
+  IdeaVim are not verified. On macOS, Option hides the typed character, so
+  punctuation keys with M- follow the us layout there.
   The minibuffer types AltGr characters on Windows and Option characters on
   macOS, and M-p and M-n keep their history meaning on macOS; unit tests
   simulate both platforms, but no Windows or macOS machine has run the checks.

@@ -193,8 +193,8 @@ The generated `init.kts` already contains this line, so the library commands joi
 
 | Command | What it does | Emacs key |
 |---|---|---|
-| `beginning-of-buffer` | Move to the start of the file | M-S-, (M-<) |
-| `end-of-buffer` | Move to the end of the file | M-S-. (M->) |
+| `beginning-of-buffer` | Move to the start of the file | M-< |
+| `end-of-buffer` | Move to the end of the file | M-> |
 | `recenter` | Scroll so the caret line is centered | C-l |
 | `mark-whole-buffer` | Select the whole file | C-x h |
 | `back-to-indentation` | Move to the first nonblank character of the line | M-m |
@@ -206,7 +206,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | Command | What it does | Emacs key |
 |---|---|---|
 | `undo` | Undo the last change | C-x u |
-| `join-line` | Join the next line onto this one | M-S-6 (M-^) |
+| `join-line` | Join the next line onto this one | M-^ |
 | `duplicate-line` | Duplicate the line or selection | |
 | `kill-whole-line` | Cut the current line to the clipboard | C-S-BACKSPACE |
 | `kill-line` | Cut to the end of the line | C-k |
@@ -235,7 +235,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | Command | What it does | Emacs key |
 |---|---|---|
 | `goto-definition` | Jump to the definition at point | M-. |
-| `find-references` | Find the usages of the symbol at point | M-S-/ (M-?) |
+| `find-references` | Find the usages of the symbol at point | M-? |
 | `rename-symbol` | Rename the symbol at point everywhere | |
 | `format-buffer` | Reformat the current file | |
 | `comment-dwim` | Comment or uncomment the line | M-; |
@@ -248,13 +248,13 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `imenu` | Jump to a class, function or other declaration in this file | M-g i |
 | `highlight-regexp` | Color every match of a regular expression | M-s h r |
 | `unhighlight-regexp` | Remove the colors of `highlight-regexp` | M-s h u |
-| `query-replace` | Replace text match by match, asking each time | M-S-5 (M-%) |
+| `query-replace` | Replace text match by match, asking each time | M-% |
 
 ### `std/processes.kts`
 
 | Command | What it does | Emacs key |
 |---|---|---|
-| `shell-command` | Run a shell command in the project and show what it prints | M-S-1 (M-!) |
+| `shell-command` | Run a shell command in the project and show what it prints | M-! |
 | `compile` | Run a build command and follow its output in a tab with links | |
 | `vc-git-grep` | List the lines in the project's git files that contain a text | |
 
@@ -415,10 +415,10 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | `help-with-tutorial` | C-h t |
 | `describe-key`, `describe-option`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h v, C-h w, C-h a, C-h m |
 | `universal-argument`, `repeat` | C-u, C-x z |
-| `kmacro-start-macro`, `kmacro-end-macro` | C-x S-9 (C-x `(`), C-x S-0 (C-x `)`) |
+| `kmacro-start-macro`, `kmacro-end-macro` | C-x (, C-x ) |
 | `kmacro-end-and-call-macro` | C-x e |
 | `apply-macro-to-region-lines` | C-x C-k r |
-| `eval-expression` | M-S-; (M-:), and M-: where the colon has its own key, as on AZERTY |
+| `eval-expression` | M-: |
 
 The keys that move the caret run the IDE's own actions, so C-n and C-p also move through a completion list. They work in editors. In a tree, a list or a search field the IDE keeps its own meaning of the key.
 
@@ -433,7 +433,7 @@ C-g cancels the selection in an editor, as Escape does. When nothing is selected
 
 C-a does what the Home key does in your IDE: by default it stops at the first nonblank character before it goes to the start of the line. Where a word starts and ends is also the IDE's choice.
 
-A key is named by what it types without Shift on a us layout: the letters, the digits and `, . / ; ' [ ] \ = ` and the backquote. The colon is also a key, for layouts such as AZERTY that type it without Shift. A shifted character is written as S- and its key, so M-% is `M-S-5` and M-< is `M-S-,`. On another layout those keys may be elsewhere. A digit that needs Shift, as on AZERTY, is still just the digit, so C-x 3 works there too. The minus key has no name, because `-` separates the modifiers. Some desktops keep Alt+Space, so M-SPC may not arrive. Every binding is written with `shadow = true`, so the bound key wins over the IDE's own binding of the same keystroke in the IDE windows; your IDE keymap does not change. The generated `init.kts` carries the line commented out; remove the `//` to turn the keys on.
+A key is named by the character it types, as in Emacs: `M-.`, `M-<`, `M-%` and `C-x (` work on every layout, whether that character needs Shift, AltGr or neither. Do not write the Shift that only types the character. Letters are the lowercase letters, with `S-` for Shift, and `C--` is Ctrl and minus. A key that types no bound character is also tried by its place, so `M-S-,` still means Alt, Shift and the comma key. On macOS, Option changes what a key types, so there a key is read by its place on a us layout. Some desktops keep Alt+Space, so M-SPC may not arrive. Every binding is written with `shadow = true`, so the bound key wins over the IDE's own binding of the same keystroke in the IDE windows; your IDE keymap does not change. The generated `init.kts` carries the line commented out; remove the `//` to turn the keys on.
 
 ## Compiled script cache
 

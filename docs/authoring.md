@@ -248,7 +248,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `occur` | List the lines that contain a text and jump to one | M-s o |
 | `imenu` | Jump to a class, function or other declaration in this file | M-g i |
 | `highlight-add` | Color every match of a regular expression | M-s h r |
-| `unhighlight-regexp` | Remove the colors of `highlight-add` | M-s h u |
+| `highlight-remove` | Remove the colors of `highlight-add` | M-s h u |
 | `replace-regexp` | Replace every match of a regular expression, with a [preview](#previewing-an-edit) | |
 | `query-replace` | Replace text match by match, asking each time | M-% |
 

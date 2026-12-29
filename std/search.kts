@@ -58,7 +58,7 @@ command("imenu", description = "Jump to a declaration in this file") {
 }
 
 // Color every match of a regular expression in this file until
-// unhighlight-regexp, like Emacs highlight-regexp. A new one replaces the old.
+// highlight-remove, like Emacs highlight-regexp. A new one replaces the old.
 command("highlight-add", description = "Color every match of a regular expression") {
     if (!hasEditor) {
         message("No editor")
@@ -82,7 +82,7 @@ command("highlight-add", description = "Color every match of a regular expressio
 }
 
 // Remove the colors of highlight-add, like Emacs unhighlight-regexp.
-command("unhighlight-regexp", description = "Remove the colors of highlight-add") {
+command("highlight-remove", description = "Remove the colors of highlight-add") {
     if (hasEditor) showCues("highlight", emptyList()) else message("No editor")
 }
 

@@ -267,6 +267,73 @@ interface CommandContext {
     suspend fun caretOffset(): Int = throw CommandAbortException("No editor")
 
     /**
+     * Where the selection is now, or `null` when nothing is selected. Unlike
+     * [selection] it follows what this command does: an edit ends the
+     * selection. Throws like [caretOffset].
+     */
+    suspend fun selectionSpan(): TextSpan? = throw CommandAbortException("No editor")
+
+    /**
+     * Asks how to change the text of [span], or of the selection without
+     * one, and shows in the editor what the selected row would make of it.
+     * The document stays as it is until Enter, which makes the change as one
+     * undo step. Escape cancels the command, as in every prompt.
+     *
+     * ```
+     * previewEdit("Change case: ") {
+     *     option("UPPERCASE") { it.uppercase() }
+     *     option("lowercase") { it.lowercase() }
+     * }
+     * ```
+     *
+     * Running the command again with the same answers makes the same choice
+     * without a prompt or a preview.
+     *
+     * @return the number of places that changed, so 0 when the text was
+     *   already like that.
+     * @throws CommandAbortException without a [span] and a selection, when
+     *   the document is read-only or when it changed while the prompt was
+     *   open.
+     * @throws IllegalArgumentException without options, or with a label that
+     *   is used twice.
+     */
+    suspend fun previewEdit(
+        prompt: String,
+        span: TextSpan? = null,
+        help: String? = null,
+        block: EditOptionsScope.() -> Unit,
+    ): Int = throw UnsupportedOperationException("This context cannot preview an edit")
+
+    /**
+     * Asks for a line of text and shows in the editor, while the user types,
+     * the changes that [replacements] makes of it. The document stays as it
+     * is until Enter, which makes them as one undo step. Escape cancels the
+     * command, as in every prompt.
+     *
+     * ```
+     * val text = documentText()
+     * val tabs = Regex("\t").findAll(text).map { TextSpan(it.range.first, it.range.last + 1) }.toList()
+     * previewReplace("Replace tabs with: ") { typed -> tabs.map { Replacement(it, typed) } }
+     * ```
+     *
+     * [replacements] gets the typed text, which can be empty, and runs in the
+     * background. A [CommandAbortException] or [IllegalArgumentException] it
+     * throws is shown in the prompt. The replacements can be in any order but
+     * must not overlap. [history] and [help] are as in [readString].
+     *
+     * @return the number of places that changed.
+     * @throws CommandAbortException when the document is read-only or
+     *   changed while the prompt was open, or when replacements overlap or
+     *   lie outside the document.
+     */
+    suspend fun previewReplace(
+        prompt: String,
+        history: String? = null,
+        help: String? = null,
+        replacements: (typed: String) -> List<Replacement>,
+    ): Int = throw UnsupportedOperationException("This context cannot preview an edit")
+
+    /**
      * Groups the synchronous editor operations of [block] into one named
      * undo command. [block] runs against an [EditorEditScope] inside a
      * single write action; it cannot suspend and must not outlive the call.

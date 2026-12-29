@@ -86,6 +86,51 @@ command("unhighlight-regexp", description = "Remove the colors of highlight-rege
     if (hasEditor) showCues("highlight-regexp", emptyList()) else message("No editor")
 }
 
+// Replace every match of a regular expression in the selection, or from the
+// caret to the end of the file, like Emacs replace-regexp. The editor shows
+// every change while you type the new text, in which $1 is the first group.
+command("replace-regexp", description = "Replace every match of a regular expression") {
+    if (!hasEditor) {
+        message("No editor")
+        return@command
+    }
+    val pattern = readString(
+        "Replace regexp: ",
+        validate = { input ->
+            if (runCatching { Regex(input) }.isSuccess) null else "Not a regular expression"
+        },
+        history = "replace-regexp-from",
+    )
+    val text = documentText()
+    val part = selectionSpan() ?: TextSpan(caretOffset(), text.length)
+    // The matcher looks at the text around the part too, so that ^ only matches
+    // at the start of a line.
+    fun matcher() = Regex(pattern, RegexOption.MULTILINE).toPattern().matcher(text)
+        .region(part.start, part.end)
+        .useAnchoringBounds(false)
+        .useTransparentBounds(true)
+    if (!matcher().find()) {
+        message("No match for $pattern")
+        return@command
+    }
+    val prompt = "Replace $pattern with: "
+    val changes = previewReplace(prompt, history = "replace-regexp-to") { typed ->
+        val matches = matcher()
+        val found = mutableListOf<Replacement>()
+        var copied = 0
+        while (matches.find()) {
+            // Java writes the text since the previous match first, and then the new text.
+            val written = StringBuilder()
+            matches.appendReplacement(written, typed)
+            val new = written.substring(matches.start() - copied)
+            found += Replacement(TextSpan(matches.start(), matches.end()), new)
+            copied = matches.end()
+        }
+        found
+    }
+    message(if (changes == 1) "1 change" else "$changes changes")
+}
+
 // Replace text match by match, asking each time, like Emacs query-replace.
 // The match is searched case sensitively and forward from the caret only,
 // with no wrap around the end of the document; both prompts are literal

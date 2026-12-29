@@ -41,7 +41,7 @@ use(copyExample)
 use(standardCommands)
 ```
 
-Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include `goto-test`, which switches between a file and its test, `create-branch`, which makes a git branch from a ticket and its title, selection uppercasing, `load-theme`, which [previews IDE themes](#previewing-a-choice), an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
+Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include `goto-test`, which switches between a file and its test, `create-branch`, which makes a git branch from a ticket and its title, selection uppercasing, `change-case`, which [shows the change before making it](#previewing-an-edit), `load-theme`, which [previews IDE themes](#previewing-a-choice), an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
 
 ## Browse examples
 
@@ -248,6 +248,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `imenu` | Jump to a class, function or other declaration in this file | M-g i |
 | `highlight-regexp` | Color every match of a regular expression | M-s h r |
 | `unhighlight-regexp` | Remove the colors of `highlight-regexp` | M-s h u |
+| `replace-regexp` | Replace every match of a regular expression, with a [preview](#previewing-an-edit) | |
 | `query-replace` | Replace text match by match, asking each time | M-% |
 
 ### `std/processes.kts`
@@ -677,6 +678,57 @@ try {
 The block runs on the IDE's event dispatch thread, so it must return quickly.
 The `load-theme` example uses it to change the IDE theme while you browse the
 installed ones. Run `copy-example` to get it.
+
+### Previewing an edit
+
+`previewEdit` asks how to change the selected text and shows in the editor what
+the selected row would make of it: the old text crossed out, with the new text
+next to it. The file does not change until Enter, which makes the change as one
+undo step. Escape leaves the text alone.
+
+```kotlin
+command("change-case", description = "Change the case of the selection") {
+    if (selectionSpan() == null) {
+        message("Nothing is selected")
+        return@command
+    }
+    previewEdit("Change case: ") {
+        option("UPPERCASE") { it.uppercase() }
+        option("lowercase") { it.lowercase() }
+    }
+}
+```
+
+For another part of the file, give a `span`. The bundled example `change-case`
+has more cases.
+
+`previewReplace` asks for a line of text instead, and shows the changes while
+the user types. Its block gets the typed text and returns a `Replacement` for
+every place that changes:
+
+```kotlin
+command("replace-tabs", description = "Replace the tabs in this file") {
+    val tabs = Regex("\t").findAll(documentText())
+        .map { TextSpan(it.range.first, it.range.last + 1) }.toList()
+    val changes = previewReplace("Replace tabs with: ") { typed ->
+        tabs.map { Replacement(it, typed) }
+    }
+    message("$changes changes")
+}
+```
+
+An empty span inserts text and an empty text removes it. Replacements must not
+overlap. A line above the prompt says how many places change. The editor shows
+the first 1,000 of them, and Enter changes all.
+
+Both blocks run in the background, again for every row or every text, so they
+must only compute the new text. When the block of `previewReplace` throws an
+exception, the prompt shows its message and Enter does not accept the text.
+The command stops when the file changed while the prompt was open.
+
+`repeat`, macros and `apply-to-lines` give the same answer again without
+showing a prompt. `replace-regexp` in the standard library uses
+`previewReplace`.
 
 ### Cues in the editor
 

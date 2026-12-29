@@ -40,13 +40,13 @@ interface FileHookContext : HookContext {
     suspend fun documentText(): String = ""
 
     /**
-     * Shows [marks] in the editors of the file, like
-     * [CommandContext.showMarks]. A mark outside the text is left out,
+     * Shows [cues] in the editors of the file, like
+     * [CommandContext.showCues]. A cue outside the text is left out,
      * because the user can type while the hook runs. In an
      * [ScriptScope.onTextChanged] hook nothing changes when the user typed
      * since the hook started, because it runs again for the new text.
      */
-    suspend fun showMarks(id: String, marks: List<EditorMark>) {}
+    suspend fun showCues(id: String, cues: List<EditorCue>) {}
 }
 
 /** The context of a burst of file changes in one project. */

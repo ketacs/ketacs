@@ -230,7 +230,7 @@ interface ScriptScope {
      *
      * [body] runs with a [FileHookContext] as its receiver and cannot prompt
      * the user. Changes made while it runs start another run afterwards, and
-     * [FileHookContext.showMarks] then leaves the marks as they are until
+     * [FileHookContext.showCues] then leaves the cues as they are until
      * that run. The id follows the command name rules and must be unique for
      * this event within the script. The default implementation throws, as in
      * [bind].

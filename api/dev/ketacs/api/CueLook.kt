@@ -1,18 +1,18 @@
 package dev.ketacs.api
 
 /**
- * What an [EditorMark] looks like: one of the looks of the user's color
+ * What an [EditorCue] looks like: one of the looks of the user's color
  * scheme, or your own colors with [of].
  */
-sealed interface MarkLook {
+sealed interface CueLook {
     /** Like a search result. */
-    data object MATCH : MarkLook
+    data object MATCH : CueLook
 
     /** Like a warning of the IDE. */
-    data object WARNING : MarkLook
+    data object WARNING : CueLook
 
     /** Like an error of the IDE. */
-    data object ERROR : MarkLook
+    data object ERROR : CueLook
 
     /** Your own look; make one with [of]. What is `null` stays as it is. */
     data class Custom(
@@ -21,7 +21,7 @@ sealed interface MarkLook {
         val background: String?,
         val darkBackground: String?,
         val bold: Boolean?,
-    ) : MarkLook {
+    ) : CueLook {
         init {
             for (color in listOfNotNull(foreground, darkForeground, background, darkBackground)) {
                 require(COLOR.matches(color)) { "'$color' is not a color such as #3574F0" }
@@ -34,9 +34,9 @@ sealed interface MarkLook {
 
         /**
          * A look with your own colors, written like the ones of
-         * [ScriptScope.style]: `MarkLook.of { background = "#FFF3B0" }`.
+         * [ScriptScope.style]: `CueLook.of { background = "#FFF3B0" }`.
          */
-        fun of(block: StyleScope.() -> Unit): MarkLook = StyleScope().apply(block).run {
+        fun of(block: StyleScope.() -> Unit): CueLook = StyleScope().apply(block).run {
             Custom(foreground, darkForeground, background, darkBackground, bold)
         }
     }

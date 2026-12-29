@@ -64,7 +64,7 @@ interface CommandContext {
 
     /**
      * The argument supplied for this command invocation, or `null` when
-     * omitted. [execute] supplies one, and so does a click on an [EditorMark].
+     * omitted. [execute] supplies one, and so does a click on an [EditorCue].
      */
     val argument: String?
 
@@ -161,16 +161,16 @@ interface CommandContext {
     suspend fun documentText(): String
 
     /**
-     * Shows [marks] in the current file, in every editor it is open in. They
-     * replace the marks shown earlier under the same [id], so an empty list
-     * removes them. Marks change no text and are gone when the editor closes
+     * Shows [cues] in the current file, in every editor it is open in. They
+     * replace the cues shown earlier under the same [id], so an empty list
+     * removes them. Cues change no text and are gone when the editor closes
      * or scripts are disabled.
      *
      * @throws CommandAbortException under the same conditions as
      *   [documentText], or when an offset is outside the document.
      */
-    suspend fun showMarks(id: String, marks: List<EditorMark>): Unit =
-        throw UnsupportedOperationException("This context cannot show marks")
+    suspend fun showCues(id: String, cues: List<EditorCue>): Unit =
+        throw UnsupportedOperationException("This context cannot show cues")
 
     /**
      * The classes, functions and other declarations of the current file, in

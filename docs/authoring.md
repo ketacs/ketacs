@@ -283,7 +283,7 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `kmacro-start-macro`, `kmacro-end-macro`, `kmacro-end-and-call-macro` and `kmacro-name-last-macro` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
 - `apply-to-lines` runs a command on every selected line and `apply-macro-to-region-lines` does that with the last macro, see [Working on every selected line](#working-on-every-selected-line).
 - `explain-last-action` shows the last IDE action and the Kotlin that runs it, see [Explaining the last action](#explaining-the-last-action).
-- `next-mark` and `previous-mark` go to the marks your scripts show in the file, see [Marks in the editor](#marks-in-the-editor).
+- `next-cue` and `previous-cue` go to the cues your scripts show in the file and `follow-cue` runs the command of one, see [Cues in the editor](#cues-in-the-editor).
 
 `find-file` comes from the standard library as a script command instead of a
 built-in: it reads a path, opens the file when it exists and creates a missing
@@ -419,7 +419,7 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | `kmacro-start-macro`, `kmacro-end-macro` | C-x (, C-x ) |
 | `kmacro-end-and-call-macro` | C-x e |
 | `apply-macro-to-region-lines` | C-x C-k r |
-| `next-mark`, `previous-mark` | M-g n, M-g p |
+| `next-cue`, `previous-cue`, `follow-cue` | M-g n, M-g p, M-g RET |
 | `eval-expression` | M-: |
 
 The keys that move the caret run the IDE's own actions, so C-n and C-p also move through a completion list. They work in editors. In a tree, a list or a search field the IDE keeps its own meaning of the key.
@@ -678,73 +678,77 @@ The block runs on the IDE's event dispatch thread, so it must return quickly.
 The `load-theme` example uses it to change the IDE theme while you browse the
 installed ones. Run `copy-example` to get it.
 
-### Marks in the editor
+### Cues in the editor
 
-`showMarks(id, marks)` shows something in the editor without changing the
-text. The marks replace the ones shown earlier under the same `id`, and an
-empty list removes them. They move along with the text and are gone when the
-editor closes or scripts are disabled.
+A cue is something a script shows in the editor without changing the text: a
+color, a few words or an icon. `showCues(id, cues)` shows a list of them. The
+cues replace the ones shown earlier under the same `id`, and an empty list
+removes them. They move along with the text and are gone when the editor closes
+or scripts are disabled.
 
-| Mark | What it shows |
+| Cue | What it shows |
 |---|---|
-| `EditorMark.Highlight(span, tooltip, look)` | The text in color. The tooltip is at its stripe next to the scrollbar. |
-| `EditorMark.Inline(offset, text, look, command, argument)` | Text inside the line, in front of the character at the offset |
-| `EditorMark.LineHint(offset, text, look, command, argument)` | Text after the end of the line |
-| `EditorMark.LineAbove(offset, text, look, command, argument)` | Text on a line of its own above the line |
-| `EditorMark.Gutter(offset, tooltip, command, argument)` | An icon in the gutter |
+| `EditorCue.Highlight(span, tooltip, look)` | The text in color. The tooltip is at its stripe next to the scrollbar. |
+| `EditorCue.Inline(offset, text, look, command, argument)` | Text inside the line, in front of the character at the offset |
+| `EditorCue.LineHint(offset, text, look, command, argument)` | Text after the end of the line |
+| `EditorCue.LineAbove(offset, text, look, command, argument)` | Text on a line of its own above the line |
+| `EditorCue.Gutter(offset, tooltip, command, argument)` | An icon in the gutter |
 
-The `look` is `MarkLook.MATCH`, `MarkLook.WARNING` or `MarkLook.ERROR`, which
+The `look` is `CueLook.MATCH`, `CueLook.WARNING` or `CueLook.ERROR`, which
 use the colors of your color scheme, or a look of your own. Text without a look
 is gray.
 
 ```kotlin
-val note = MarkLook.of {
+val note = CueLook.of {
     background = "#FFF3B0"
     darkBackground = "#4A4220"
     bold = true
 }
 ```
 
-A click on a mark with a `command` runs that command, and the `argument` of the
-mark is the `argument` of the command, as with `execute(name, argument)`. A
+A click on a cue with a `command` runs that command, and the `argument` of the
+cue is the `argument` of the command, as with `execute(name, argument)`. A
 clicked command with an argument is not added to the command history or to a
-macro, because it is about that one mark.
+macro, because it is about that one cue.
 
-`next-mark` and `previous-mark` move the caret from mark to mark and show what
-each one says. They visit the marks of all your scripts.
+`next-cue` and `previous-cue` move the caret from cue to cue and show what each
+one says. They visit the cues of all your scripts. `follow-cue` does what a
+click on the cue at the caret does. When there is no such cue, it takes the
+cues on the line of the caret, and it asks which one when there are several.
+`repeat` after `follow-cue` follows the cue where the caret is then.
 
-The hooks `onFileOpened`, `onAfterSave` and `onTextChanged` have `showMarks` and
+The hooks `onFileOpened`, `onAfterSave` and `onTextChanged` have `showCues` and
 `documentText` too. This script shows the color in front of every color code,
 in every file you open and while you type:
 
 ```kotlin
 val colorCode = Regex("#[0-9A-Fa-f]{6}\\b")
 
-fun samples(text: String): List<EditorMark> = colorCode.findAll(text).map { code ->
-    EditorMark.Inline(code.range.first, "■ ", MarkLook.of { foreground = code.value })
+fun samples(text: String): List<EditorCue> = colorCode.findAll(text).map { code ->
+    EditorCue.Inline(code.range.first, "■ ", CueLook.of { foreground = code.value })
 }.toList()
 
-onFileOpened("colors") { showMarks("colors", samples(documentText())) }
-onTextChanged("colors") { showMarks("colors", samples(documentText())) }
+onFileOpened("colors") { showCues("colors", samples(documentText())) }
+onTextChanged("colors") { showCues("colors", samples(documentText())) }
 ```
 
 The `color-samples` example of `copy-example` also copies a code when you click
 its sample.
 
-Marks that take long to find are better updated when you save:
+Cues that take long to find are better updated when you save:
 
 ```kotlin
-fun longLines(text: String): List<EditorMark> {
+fun longLines(text: String): List<EditorCue> {
     var start = 0
     return text.lines().mapNotNull { line ->
         val end = start + line.length
-        val hint = EditorMark.LineHint(end, "${line.length} characters")
+        val hint = EditorCue.LineHint(end, "${line.length} characters")
         start = end + 1
         hint.takeIf { line.length > 120 }
     }
 }
-onFileOpened("long-lines") { showMarks("long-lines", longLines(documentText())) }
-onAfterSave("long-lines") { showMarks("long-lines", longLines(documentText())) }
+onFileOpened("long-lines") { showCues("long-lines", longLines(documentText())) }
+onAfterSave("long-lines") { showCues("long-lines", longLines(documentText())) }
 ```
 
 ### The code around the caret
@@ -1053,7 +1057,7 @@ onBranchChanged("update-submodules") {
 
 The `id` follows the command name rules and must be unique for its event within the script. A hook body may suspend but cannot prompt. Hooks run in the background, so a slow hook never blocks the IDE. Saves that arrive in a burst are collapsed into one run within 300 ms. A hook that fails three times in a row is turned off until its script loads again, and every failure is recorded in the diagnostics view. Reloading a script replaces its hooks, so a hook never runs twice for one event, and disabling scripts removes them all. Project scripts can register hooks too. They only see events of their own project.
 
-`onTextChanged` waits until the changes pause for 300 ms, so it does not run for every key you press. When you type on while it runs, its `showMarks` does nothing and the hook runs once more for the new text. A hook that changes the text of its own file, for example with `executeAction`, starts itself again.
+`onTextChanged` waits until the changes pause for 300 ms, so it does not run for every key you press. When you type on while it runs, its `showCues` does nothing and the hook runs once more for the new text. A hook that changes the text of its own file, for example with `executeAction`, starts itself again.
 
 `onFilesChanged` also sees changes made by other programs, such as a `git checkout`, and the files need not be open. It runs when the IDE notices the change, which is often when you switch back to its window. Changes that arrive together are one run, and `fileNames` and `filePaths` hold all of them. Files outside the project content, such as build output, and deleted files are not reported. Changes made while the hook runs start another run afterwards, so a hook that writes project files on every run keeps starting itself.
 

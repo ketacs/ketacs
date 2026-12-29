@@ -75,15 +75,15 @@ command("highlight-regexp", description = "Color every match of a regular expres
         .filter { it.value.isNotEmpty() }
         .take(10_000)
         .map { TextSpan(it.range.first, it.range.last + 1) }
-        .map { EditorMark.Highlight(it, tooltip = "Matches $pattern") }
+        .map { EditorCue.Highlight(it, tooltip = "Matches $pattern") }
         .toList()
-    showMarks("highlight-regexp", matches)
+    showCues("highlight-regexp", matches)
     message(if (matches.size == 1) "1 match" else "${matches.size} matches")
 }
 
 // Remove the colors of highlight-regexp, like Emacs unhighlight-regexp.
 command("unhighlight-regexp", description = "Remove the colors of highlight-regexp") {
-    if (hasEditor) showMarks("highlight-regexp", emptyList()) else message("No editor")
+    if (hasEditor) showCues("highlight-regexp", emptyList()) else message("No editor")
 }
 
 // Replace text match by match, asking each time, like Emacs query-replace.

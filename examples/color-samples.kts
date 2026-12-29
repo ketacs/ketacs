@@ -5,18 +5,18 @@ import java.awt.datatransfer.StringSelection
 
 val colorCode = Regex("#[0-9A-Fa-f]{6}\\b")
 
-fun colorSamples(text: String): List<EditorMark> = colorCode.findAll(text).take(1_000).map { code ->
-    EditorMark.Inline(
+fun colorSamples(text: String): List<EditorCue> = colorCode.findAll(text).take(1_000).map { code ->
+    EditorCue.Inline(
         code.range.first,
         "■ ",
-        MarkLook.of { foreground = code.value },
+        CueLook.of { foreground = code.value },
         command = "copy-color",
         argument = code.value,
     )
 }.toList()
 
-onFileOpened("color-samples") { showMarks("color-samples", colorSamples(documentText())) }
-onTextChanged("color-samples") { showMarks("color-samples", colorSamples(documentText())) }
+onFileOpened("color-samples") { showCues("color-samples", colorSamples(documentText())) }
+onTextChanged("color-samples") { showCues("color-samples", colorSamples(documentText())) }
 
 command("copy-color", description = "Copy a color code") {
     val color = argument ?: readString("Color: ", default = "#3574F0")

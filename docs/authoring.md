@@ -1048,6 +1048,7 @@ Run `show-diagnostics` to open **\*Ketacs Diagnostics\***, newest first. Move be
 | Command name is reserved | The name belongs to a built-in that scripts cannot replace, see [Replacing a built-in](#replacing-a-built-in). Choose another name. |
 | Duplicate command name | Choose a new name or edit the existing command. Check the starter file and other scripts for a second registration. |
 | Editor shows unresolved Ketacs functions | Use the Ketacs tool window to confirm whether the runtime compiler accepted the script. Ketacs-aware resolution needs the IDE's bundled Kotlin plugin; see [Editing scripts in the IDE](#editing-scripts-in-the-ide). |
+| Editor shows unresolved Java or IDE classes, such as `javax.swing`, but the script runs | The IDE has no JDK registered. Add one in File \| Project Structure \| SDKs. If the errors stay, run File \| Invalidate Caches. |
 | Editor command reports unavailable context | Invoke it from the intended editor. Editor DSL operations require a live editor with one caret, and mutations need a writable document. |
 
 To try broken-script recovery, change `insert("TODO: ")` to `insert(missingValue)` and save. Open the diagnostics entry for `missingValue`, then invoke `insert-todo` from a writable editor to confirm the previous definition remains active. Restore the string literal and save again.

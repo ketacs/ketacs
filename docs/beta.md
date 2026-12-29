@@ -27,7 +27,7 @@ Start with the [authoring guide](authoring.md). A good first hour:
    `macro-start`. Edit a line, watch the Macro tab write the code, make
    a text interactive and save the macro with a key. Then select some lines
    and try `apply-to-lines` with the new command.
-4. **What you did before.** M-RET (Alt+Enter) in `command-history` changes,
+4. **What you did before.** M-RET (Alt+Enter) in `history-list` changes,
    saves or binds an earlier command, `explain-last-action` shows the Kotlin for a
    click in the IDE, and `save-last-command` keeps what you tried with
    `eval-expression`.

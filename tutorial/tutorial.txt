@@ -105,12 +105,12 @@ Repeating yourself
 ==================
 
 The recent successful commands at the top of the palette are the ones
-you reach for most. command-history opens a browsable list of your
+you reach for most. history-list opens a browsable list of your
 recent invocations; selecting a row runs that command again. While the
 palette is open, M-p and M-n walk your successful history into the
 input.
 
-[ ] 6. Run command-history.
+[ ] 6. Run history-list.
 
 Your commands and the IDE's
 ===========================

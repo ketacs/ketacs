@@ -354,7 +354,7 @@ The list shows your commands and those of the standard library. For an IDE actio
 
 ### Repeating, saving and binding earlier commands
 
-`command-history` lists the commands you ran, each with the answers you gave it, such as `goto-line "42"`. Type to filter by command or by answer. Enter runs the selected one again with the same answers, and a yes or no question is always asked again. M-RET (Alt+Enter) shows its Kotlin and lists what else you can do:
+`history-list` lists the commands you ran, each with the answers you gave it, such as `goto-line "42"`. Type to filter by command or by answer. Enter runs the selected one again with the same answers, and a yes or no question is always asked again. M-RET (Alt+Enter) shows its Kotlin and lists what else you can do:
 
 | Choice | What it does |
 |---|---|
@@ -371,7 +371,7 @@ command("goto-line-42", description = "Run goto-line with \"42\"") {
 }
 ```
 
-A universal argument is repeated too, but a script cannot pass one on, so the saved command says in a comment that it is missing. Ketacs keeps the answers in memory only: after a restart of the IDE the list still has the commands, without their answers. `clear-history` forgets both.
+A universal argument is repeated too, but a script cannot pass one on, so the saved command says in a comment that it is missing. Ketacs keeps the answers in memory only: after a restart of the IDE the list still has the commands, without their answers. `history-clear` forgets both.
 
 ### Turning an expression into a command
 
@@ -384,7 +384,7 @@ command("line-count", description = "Evaluate documentText().lines().size") {
 }
 ```
 
-The code itself becomes the body, so you can go on from there. Code that edits and has no value is saved as you typed it. `bind-last-command` saves it with a key at once, and M-RET in `command-history` does both for older code. **Edit and run** there opens the code in the prompt to change it first.
+The code itself becomes the body, so you can go on from there. Code that edits and has no value is saved as you typed it. `bind-last-command` saves it with a key at once, and M-RET in `history-list` does both for older code. **Edit and run** there opens the code in the prompt to change it first.
 
 ### Explaining the last action
 
@@ -832,7 +832,7 @@ names an argument history: M-p and M-n browse earlier answers given
 under the same key, newest first, and every accepted non-blank answer is
 recorded under it; blank answers and cancelled prompts are not recorded.
 Answers are kept per key, at most 50 per key, and a duplicate answer moves
-to the front. The `clear-history` command clears the argument histories too.
+to the front. The `history-clear` command clears the argument histories too.
 
 ```kotlin
 command("insert-author", description = "Insert an author line") {

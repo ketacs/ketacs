@@ -182,6 +182,30 @@ interface CommandContext {
     suspend fun symbols(): List<CodeSymbol> = emptyList()
 
     /**
+     * The comments of the current file, in the order of the file. The list is
+     * empty when the IDE does not know the language. Throws like
+     * [documentText].
+     */
+    suspend fun comments(): List<TextSpan> = emptyList()
+
+    /**
+     * The texts of the strings in the current file, without their quotes, in
+     * the order of the file. Empty strings are left out. The list is empty
+     * when the IDE does not know the language. Throws like [documentText].
+     */
+    suspend fun strings(): List<TextSpan> = emptyList()
+
+    /**
+     * Every place in the current file with the name at the caret, when it
+     * means the same thing: its declaration and its uses. The same name of
+     * something else is left out. The list is empty when there is no such
+     * name at the caret and while the IDE is indexing. Other files are not
+     * searched, so this does not replace the Rename of the IDE. Throws like
+     * [documentText].
+     */
+    suspend fun usesAtCaret(): List<TextSpan> = emptyList()
+
+    /**
      * Inserts [text] into the current document as one undo step.
      *
      * When a selection is active at the invocation's tracked target, the
@@ -274,10 +298,32 @@ interface CommandContext {
     suspend fun selectionSpan(): TextSpan? = throw CommandAbortException("No editor")
 
     /**
-     * Asks how to change the text of [span], or of the selection without
-     * one, and shows in the editor what the selected row would make of it.
-     * The document stays as it is until Enter, which makes the change as one
-     * undo step. Escape cancels the command, as in every prompt.
+     * What every caret has selected, in the order of the text. A caret
+     * without a selection is left out. Unlike [selectionSpan] it also works
+     * with several carets.
+     */
+    suspend fun selectionSpans(): List<TextSpan> = listOfNotNull(selectionSpan())
+
+    /**
+     * Selects all [spans], each with a caret of its own, so that the user can
+     * type in all of them at once. An empty span gets only a caret. After
+     * several spans, only [message], [selectionSpans], [previewEdit],
+     * [editEachCaret] and [type] still work in this command, because the
+     * other ones need one caret.
+     *
+     * @throws CommandAbortException without spans, when spans overlap or lie
+     *   outside the document, or when there are more than the IDE allows
+     *   carets.
+     */
+    suspend fun selectAll(spans: List<TextSpan>): Unit =
+        throw UnsupportedOperationException("This context cannot select")
+
+    /**
+     * Asks how to change the text of [span], or without one of every
+     * selection, and shows in the editor what the selected row would make of
+     * it. The document stays as it is until Enter, which makes the change as
+     * one undo step. Escape cancels the command, as in every prompt. Several
+     * carets stay, each after its new text.
      *
      * ```
      * previewEdit("Change case: ") {

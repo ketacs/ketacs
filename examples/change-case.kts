@@ -1,7 +1,8 @@
-// Change the case of the selected text. The editor shows what the selected row
-// would make of it. Enter keeps that and Escape leaves the text alone.
+// Change the case of the selected text, at every caret. The editor shows what
+// the selected row would make of it. Enter keeps that and Escape leaves the text
+// alone. Try it after select-code, for example on all function names.
 command("change-case", description = "Change the case of the selection, with a preview") {
-    if (selectionSpan() == null) {
+    if (selectionSpans().isEmpty()) {
         message("Nothing is selected")
         return@command
     }

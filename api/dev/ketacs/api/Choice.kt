@@ -12,10 +12,14 @@ package dev.ketacs.api
  *   While the choice is the selected row, the editor scrolls to it and
  *   highlights it. The caret stays where it is, and a cancelled prompt
  *   scrolls the editor back.
+ * @property previews like [preview], for a choice about several places. They
+ *   are all highlighted, and the editor only scrolls when none of them is
+ *   visible.
  */
 data class Choice<T>(
     val label: String,
     val value: T,
     val description: String = "",
     val preview: TextSpan? = null,
+    val previews: List<TextSpan> = emptyList(),
 )

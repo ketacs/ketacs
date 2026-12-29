@@ -239,6 +239,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `rename-symbol` | Rename the symbol at point everywhere | |
 | `format-buffer` | Reformat the current file | |
 | `comment-dwim` | Comment or uncomment the line | M-; |
+| `select-code` | [Select all code of one kind](#selecting-many-places), to change it at once | |
 
 ### `std/search.kts`
 
@@ -638,6 +639,37 @@ command("uppercase-carets", description = "Uppercase every caret's selection") {
 }
 ```
 
+### Selecting many places
+
+`selectAll(spans)` selects several pieces of the file, each with a caret of its
+own. The user can then type in all of them at once:
+
+```kotlin
+command("select-todos", description = "Select every TODO in this file") {
+    val todos = Regex("TODO").findAll(documentText())
+        .map { TextSpan(it.range.first, it.range.last + 1) }.toList()
+    if (todos.isEmpty()) message("No TODO here") else selectAll(todos)
+}
+```
+
+These functions find code to select, in every language the IDE knows:
+
+| Function | What it finds in this file |
+|---|---|
+| `comments()` | The comments |
+| `strings()` | The texts of the strings, without quotes |
+| `usesAtCaret()` | The declaration and the uses of the name at the caret |
+| `symbols()` | The [declarations](#the-code-around-the-caret), with the place of their names |
+
+`select-code` in the standard library offers all of these in one list and
+shows the places of the selected row. It looks only in the selection when there
+is one. Changing the names of functions this way does not change the code that
+calls them, and `usesAtCaret()` does not look in other files. To rename
+something everywhere, use `rename-symbol`.
+
+`previewEdit` and `editEachCaret` work on all selections. `selectionSpans()`
+tells what they are.
+
 ### Showing a choice in the editor
 
 A `Choice` can say which text it is about with `preview`. While its row is
@@ -657,7 +689,8 @@ command("goto-todo", description = "Jump to a TODO in this file") {
 }
 ```
 
-`occur`, `imenu` and `query-replace` in the standard library use it.
+`occur`, `imenu` and `query-replace` in the standard library use it. A choice
+about several places takes them as a list in `previews`, as `select-code` does.
 
 ### Previewing a choice
 
@@ -688,7 +721,7 @@ undo step. Escape leaves the text alone.
 
 ```kotlin
 command("change-case", description = "Change the case of the selection") {
-    if (selectionSpan() == null) {
+    if (selectionSpans().isEmpty()) {
         message("Nothing is selected")
         return@command
     }
@@ -699,8 +732,8 @@ command("change-case", description = "Change the case of the selection") {
 }
 ```
 
-For another part of the file, give a `span`. The bundled example `change-case`
-has more cases.
+With several carets it changes every selection. For another part of the file,
+give a `span`. The bundled example `change-case` has more cases.
 
 `previewReplace` asks for a line of text instead, and shows the changes while
 the user types. Its block gets the typed text and returns a `Replacement` for

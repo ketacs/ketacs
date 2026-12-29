@@ -398,6 +398,36 @@ interface CommandContext {
     ): T
 
     /**
+     * Like [readChoice], and calls [onSelect] with the value of the selected
+     * row while the user moves through the list, so a command can show what
+     * the choice would do.
+     *
+     * The prompt opens with the row of [default] selected, and Enter takes
+     * the selected row. [onSelect] is also called for the row the prompt
+     * opens on. It runs on the IDE's event dispatch thread, so it must return
+     * quickly. It is not called when an earlier answer is replayed.
+     *
+     * The command puts back what [onSelect] changed. A cancelled prompt
+     * throws, so a `finally` block does that for both endings:
+     *
+     * ```
+     * var chosen = current
+     * try {
+     *     chosen = readChoice("Show: ", choices, default = current) { show(it) }
+     * } finally {
+     *     show(chosen)
+     * }
+     * ```
+     */
+    suspend fun <T> readChoice(
+        prompt: String,
+        choices: List<Choice<T>>,
+        default: T? = null,
+        help: String? = null,
+        onSelect: (T) -> Unit,
+    ): T = readChoice(prompt, choices, default, help)
+
+    /**
      * Asks the user for a whole number in the minibuffer and suspends until
      * the answer arrives. The input must parse as an `Int` within
      * `[min, max]`: invalid or out-of-range input keeps the prompt open with

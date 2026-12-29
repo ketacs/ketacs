@@ -41,7 +41,7 @@ use(copyExample)
 use(standardCommands)
 ```
 
-Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include `goto-test`, which switches between a file and its test, `create-branch`, which makes a git branch from a ticket and its title, selection uppercasing, an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
+Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include `goto-test`, which switches between a file and its test, `create-branch`, which makes a git branch from a ticket and its title, selection uppercasing, `load-theme`, which [previews IDE themes](#previewing-a-choice), an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
 
 ## Browse examples
 
@@ -655,6 +655,26 @@ command("goto-todo", description = "Jump to a TODO in this file") {
 ```
 
 `occur`, `imenu` and `query-replace` in the standard library use it.
+
+### Previewing a choice
+
+For anything else than text, give `readChoice` a block. It is called with the
+value of the selected row while the user moves through the list, and the prompt
+opens on the row of `default`. The command puts back what the block changed, in
+a `finally` block, so that a cancelled prompt is covered too:
+
+```kotlin
+var chosen = current
+try {
+    chosen = readChoice("Show: ", choices, default = current) { show(it) }
+} finally {
+    show(chosen)
+}
+```
+
+The block runs on the IDE's event dispatch thread, so it must return quickly.
+The `load-theme` example uses it to change the IDE theme while you browse the
+installed ones. Run `copy-example` to get it.
 
 ### Marks in the editor
 

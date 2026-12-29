@@ -975,6 +975,8 @@ Run `copy-example` and pick `gradle-auto-sync` to get this script. It is a hook,
 
 ## Troubleshooting
 
+Run `show-diagnostics` to open **\*Ketacs Diagnostics\***, newest first. Move between entries with n and p. Press Enter to visit a reported location, w to copy the full message, or g to reload scripts. New messages arrive without moving you off the entry you are reading. The log includes earlier runs. Press v for the tool window where you can clear it, or q to return to your file.
+
 | Symptom | What to check |
 |---|---|
 | Command missing after saving | Check the selected root, its approval, and auto-reload. Use `reload-scripts` when auto-reload is off. Loadable files end in `.kts`; only the root's `init.kts` runs by itself, and other files run when init loads them. |

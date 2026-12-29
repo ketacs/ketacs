@@ -10,9 +10,14 @@ built-in help commands, the scopes, key bindings, the init script and
 your own commands.
 
 Each step below starts with a box. Do what the step says and the box
-ticks itself. Come back to this file at any time by running tutorial or
-from the Help menu. While the file is open, the command focuses it;
-after you closed it, the command opens a fresh copy.
+ticks itself. Press n for the next step or p for the previous one.
+The line at the top shows every step: # is done and - is still open.
+Click an underlined command to run it, or try it yourself in the
+palette.
+
+To come back, run help-with-tutorial (C-h t with Emacs keys) or use the
+Help menu. Ketacs remembers your checkmarks. Run tutorial-reset to
+clear them.
 
 Click the line at the bottom of the window and the command palette opens
 above it. Type open-init and press Enter. Ketacs asks whether you trust
@@ -232,8 +237,8 @@ Where next
 [ ] 13. Run open-docs.
 
 open-docs opens the Ketacs documentation in your browser. Run
-describe-command on any command to learn more, and run tutorial again
-whenever you want this file back.
+describe-command on any command to learn more, and run
+help-with-tutorial whenever you want this file back.
 
 The standard library
 ====================

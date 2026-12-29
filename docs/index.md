@@ -47,7 +47,7 @@ insertion is one undo step.
 | fix a script that does not load | [Troubleshooting](authoring.md#troubleshooting) |
 | test the beta or report a problem | [Ketacs 0.5 beta](beta.md) |
 
-Inside the IDE, run `tutorial` for a guided tour.
+Inside the IDE, run `help-with-tutorial` for a guided tour.
 
 ## Before you turn scripts on
 

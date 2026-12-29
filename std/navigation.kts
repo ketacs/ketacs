@@ -1,23 +1,26 @@
 // Navigation: moving and scrolling in the editor.
 
 // Move to the start of the file, like Emacs beginning-of-buffer.
-alias("beginning-of-buffer", "ide:EditorTextStart", description = "Move to the start of the file")
+alias("beginning-of-buffer", "ide:EditorTextStart",
+    description = "Move the caret to the start of the file")
 
 // Move to the end of the file, like Emacs end-of-buffer.
-alias("end-of-buffer", "ide:EditorTextEnd", description = "Move to the end of the file")
+alias("end-of-buffer", "ide:EditorTextEnd", description = "Move the caret to the end of the file")
 
 // Scroll so the caret line is centered, like Emacs recenter.
-alias("recenter", "ide:EditorScrollToCenter", description = "Scroll so the caret line is centered")
+alias("recenter", "ide:EditorScrollToCenter",
+    description = "Scroll until the current line is centered in the editor")
 
 // Select the whole file, like Emacs mark-whole-buffer.
-alias("mark-whole-buffer", "ide:\$SelectAll", description = "Select the whole file")
+alias("mark-whole-buffer", "ide:\$SelectAll", description = "Select all text in the current file")
 
 // Move to the first non blank character of the line, like Emacs back-to-indentation.
-alias("back-to-indentation", "ide:EditorLineStart", description = "Move to the first nonblank char")
+alias("back-to-indentation", "ide:EditorLineStart",
+    description = "Move to the first nonblank character on the current line")
 
 // Go to a line number, like Emacs goto-line. The prompt is 1 based, like
 // Emacs.
-command("goto-line", description = "Go to a line number") {
+command("goto-line", description = "Jump to the start of a numbered line") {
     if (!hasEditor) {
         message("No editor")
         return@command
@@ -36,7 +39,8 @@ command("goto-line", description = "Go to a line number") {
 
 // Go to a character position, like Emacs goto-char. The prompt is 1 based,
 // like Emacs.
-command("goto-char", description = "Go to a character position") {
+command("goto-char",
+    description = "Jump to a character position counted from the start of the file") {
     if (!hasEditor) {
         message("No editor")
         return@command

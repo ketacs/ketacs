@@ -16,7 +16,8 @@ command("shell-command", description = "Run a shell command and show its output"
 
 // Run a build in the project and follow its output, like Emacs compile. The
 // places it mentions are links.
-command("compile", description = "Run a build command and follow its output") {
+command("compile",
+    description = "Run a build command and follow its output in the Compilation tab") {
     val line = readString("Compile command: ", allowEmpty = false, history = "compile")
     val result = progress(line) { shell(line, output("Compilation")) }
     message(if (result.succeeded) "Compilation finished" else "Compilation failed")
@@ -24,7 +25,7 @@ command("compile", description = "Run a build command and follow its output") {
 
 // List the lines in the project's git files that contain a text, like Emacs
 // vc-git-grep. Every line is a link.
-command("vc-git-grep", description = "List the lines in git files that contain a text") {
+command("vc-git-grep", description = "Find literal text in files tracked by Git") {
     val text = readString("Search in git files: ", default = selection, allowEmpty = false)
     val result = runProcess("git", "grep", "-n", "-I", "--fixed-strings", "-e", text)
     // git grep ends with 1 when it found nothing.

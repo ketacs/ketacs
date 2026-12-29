@@ -1,24 +1,29 @@
 // Code: navigating, refactoring and formatting the file.
 
 // Jump to the definition at point, like Emacs goto-definition.
-alias("goto-definition", "ide:GotoDeclaration", description = "Jump to the definition at point")
+alias("goto-definition", "ide:GotoDeclaration",
+    description = "Jump to the declaration of the symbol under the caret")
 
 // Find the usages of the symbol at point, like Emacs find-references.
-alias("find-references", "ide:FindUsages", description = "Find the usages of the symbol at point")
+alias("find-references", "ide:FindUsages",
+    description = "Find where the symbol under the caret is used")
 
 // Rename the symbol at point everywhere, like Emacs rename-symbol.
-alias("rename-symbol", "ide:RenameElement", description = "Rename the symbol at point everywhere")
+alias("rename-symbol", "ide:RenameElement",
+    description = "Rename the symbol under the caret and update its references")
 
 // Reformat the current file, like Emacs format-buffer.
-alias("format-buffer", "ide:ReformatCode", description = "Reformat the current file")
+alias("format-buffer", "ide:ReformatCode",
+    description = "Reformat the selection or the whole file using the IDE’s code style settings")
 
 // Comment or uncomment the current line or selection, like Emacs comment-dwim.
-alias("comment-dwim", "ide:CommentByLineComment", description = "Comment or uncomment the line")
+alias("comment-dwim", "ide:CommentByLineComment",
+    description = "Comment or uncomment the current line or selected lines")
 
 // Select all function names, strings, comments or uses of a name in this file,
 // or in the selection, each with a caret of its own. The editor shows what the
 // selected row is about. Then type, or run a command that changes selections.
-command("select-code", description = "Select all code of one kind, to change it at once") {
+command("select-code", description = "Select matching pieces of code and edit them together") {
     if (!hasEditor) {
         message("No editor")
         return@command

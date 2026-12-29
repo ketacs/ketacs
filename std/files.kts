@@ -5,7 +5,8 @@ alias("save-buffer", "ide:SaveDocument", description = "Save the current file")
 
 // Reload the current file from disk after something else changed it. Unlike
 // Emacs revert-buffer this keeps unsaved changes.
-alias("revert-buffer", "ide:SynchronizeCurrentFile", description = "Reload the file from disk")
+alias("revert-buffer", "ide:SynchronizeCurrentFile",
+    description = "Refresh the current file from disk")
 
 // Save all modified files, like Emacs C-x s.
 alias("save-some-buffers", "ide:SaveAll", description = "Save all modified files")
@@ -14,7 +15,7 @@ alias("save-some-buffers", "ide:SaveAll", description = "Save all modified files
 alias("kill-this-buffer", "ide:CloseContent", description = "Close the current editor tab")
 
 // Opens a file by path, or creates it after a y-or-n question.
-command("find-file", description = "Open a file by path, or create it") {
+command("find-file", description = "Open a file by path") {
     val path = readPath("Find file: ")
     if (openFile(path)) return@command
     if (java.io.File(path).isDirectory) return@command
@@ -27,7 +28,7 @@ command("find-file", description = "Open a file by path, or create it") {
 
 // Writes the current file's text to a new path and opens that file. The new
 // file keeps the encoding and the line endings of the current one.
-command("write-file", description = "Save the current file under a new name") {
+command("write-file", description = "Save a copy of the current text at a new path and open it") {
     if (!hasEditor) {
         message("No editor")
         return@command

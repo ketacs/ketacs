@@ -10,7 +10,8 @@ fun scriptsIn(folder: java.io.File): List<String> = folder.walkTopDown()
     .sorted().toList()
 
 // Download the scripts of a git repository and load them after a question.
-command("install-scripts", description = "Get scripts from a git repository") {
+command("install-scripts",
+    description = "Download scripts from a Git repository into packages/ beside init.kts") {
     val packages = scriptsFolder?.resolve("packages")
     if (packages == null) {
         message("There is no folder for scripts")
@@ -79,7 +80,8 @@ command("install-scripts", description = "Get scripts from a git repository") {
 }
 
 // Get the new version of installed scripts, after showing what changed.
-command("update-scripts", description = "Update the scripts of a git repository") {
+command("update-scripts",
+    description = "Review changes to an installed Git package before updating its scripts") {
     val installed = scriptsFolder?.resolve("packages")?.toFile()?.listFiles().orEmpty()
         .filter { it.resolve(".git").exists() }.sortedBy { it.name }
     if (installed.isEmpty()) {

@@ -3,7 +3,7 @@
 // List the lines that contain a text and jump to the picked one, like Emacs
 // occur. The editor shows the match of the selected line. The text is a literal
 // string, not a regex, and case only matters when it has a capital.
-command("occur", description = "List the lines that contain a text and jump to one") {
+command("occur", description = "List lines in this file that contain the text you enter") {
     if (!hasEditor) {
         message("No editor")
         return@command
@@ -38,7 +38,7 @@ command("occur", description = "List the lines that contain a text and jump to o
 
 // Pick a class, function or other declaration of this file, like Emacs imenu.
 // The editor shows the selected one before the caret goes there.
-command("imenu", description = "Jump to a declaration in this file") {
+command("imenu", description = "Jump to a class, function or other declaration in this file") {
     if (!hasEditor) {
         message("No editor")
         return@command
@@ -59,7 +59,7 @@ command("imenu", description = "Jump to a declaration in this file") {
 
 // Color every match of a regular expression in this file until
 // highlight-remove, like Emacs highlight-regexp. A new one replaces the old.
-command("highlight-add", description = "Color every match of a regular expression") {
+command("highlight-add", description = "Highlight matches of a regular expression in this file") {
     if (!hasEditor) {
         message("No editor")
         return@command
@@ -82,14 +82,14 @@ command("highlight-add", description = "Color every match of a regular expressio
 }
 
 // Remove the colors of highlight-add, like Emacs unhighlight-regexp.
-command("highlight-remove", description = "Remove the colors of highlight-add") {
+command("highlight-remove", description = "Clear the highlights added by highlight-add") {
     if (hasEditor) showCues("highlight", emptyList()) else message("No editor")
 }
 
 // Replace every match of a regular expression in the selection, or from the
 // caret to the end of the file, like Emacs replace-regexp. The editor shows
 // every change while you type the new text, in which $1 is the first group.
-command("replace-regex", description = "Replace every match of a regular expression") {
+command("replace-regex", description = "Preview and replace all matches of a regular expression") {
     if (!hasEditor) {
         message("No editor")
         return@command
@@ -135,7 +135,7 @@ command("replace-regex", description = "Replace every match of a regular express
 // of the file, without asking, like Emacs replace-string. The match is case
 // sensitive and both prompts are literal. The editor shows every change while
 // you type the new text.
-command("replace-string", description = "Replace every match of a text") {
+command("replace-string", description = "Preview and replace all occurrences of literal text") {
     if (!hasEditor) {
         message("No editor")
         return@command
@@ -168,7 +168,7 @@ command("replace-string", description = "Replace every match of a text") {
 // The match is searched case sensitively and forward from the caret only,
 // with no wrap around the end of the document; both prompts are literal
 // strings, not regexes.
-command("replace-ask", description = "Replace text match by match, asking each time") {
+command("replace-ask", description = "Choose which occurrences of literal text to replace") {
     if (!hasEditor) {
         message("No editor")
         return@command

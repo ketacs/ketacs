@@ -81,6 +81,10 @@ Auto-reload is on by default for an approved root. It uses saved files, includin
 
 ## Loading files
 
+Run `list-scripts` to see the last published configuration. Each row gives the file, its status and counts of declared commands, bindings and hooks. Press t to expand or fold a file, Enter to visit it, g to reload, d for diagnostics and q to go back. For the keys that actually apply to a particular editor, use `list-keybindings` there.
+
+**Last good** means the older version still runs. **Partial** means Ketacs accepted the file with errors. **Failed** means no version of the file loaded. Bundled files appear under `std/`. Only published project scripts appear under `project:`, so a revoked project disappears from the list.
+
 `init.kts` is the entry point of the global root. It can ask for other files with `load`:
 
 ```kotlin

@@ -271,6 +271,7 @@ The Emacs key column comes from `std/emacs-keys.kts` and is empty where the libr
 With `use(standardCommands)` on, these interactive built-ins join the palette too:
 
 - `isearch-forward` and `isearch-backward` search the editor as you type: C-s and C-r step to the next or previous match, a failing search wraps on the next step, Enter keeps the caret and Escape returns it to where the search started.
+- `list-buffers` opens **\*Buffer List\***. The most recent tabs come first. An asterisk marks unsaved edits. Use n and p to move and Enter to visit. Press d to mark a tab for closing and advance, u to unmark the current row, then x to close all rows marked D. This uses the IDE’s normal tab close operation. Files stay on disk. Press g to refresh, or q to leave without applying pending marks.
 - `switch-to-buffer` and `kill-buffer` pick from the files open in editors, most recently used first.
 - `recentf-open` picks from the files the project had open lately, also the closed ones. It has no Emacs key, as in Emacs itself.
 - `copy-std` copies one library command into your commands folder.
@@ -410,6 +411,7 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | Built-in | Emacs key |
 |---|---|
 | `isearch-forward`, `isearch-backward` | C-s, C-r |
+| `list-buffers` | C-x C-b |
 | `switch-to-buffer`, `kill-buffer` | C-x b, C-x k |
 | `help-with-tutorial` | C-h t |
 | `describe-key`, `describe-option`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h v, C-h w, C-h a, C-h m |

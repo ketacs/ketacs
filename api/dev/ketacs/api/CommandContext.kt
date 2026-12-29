@@ -119,6 +119,16 @@ interface CommandContext {
         throw CommandAbortException("Interactive buffers are unavailable")
 
     /**
+     * Shows the menu [name] above the minibuffer and runs what the user
+     * chooses. It returns when the menu closed and the last entry is done, and
+     * Escape in a menu nothing was chosen from cancels the command. The values
+     * of the options are remembered under [name]. A menu that is a command of
+     * its own is easier to write with [ScriptScope.menu].
+     */
+    suspend fun showMenu(name: String, block: MenuScope.() -> Unit): Unit =
+        throw CommandAbortException("Menus are unavailable")
+
+    /**
      * Shows an empty output tab named [title] in the Ketacs tool window and
      * returns it to write to. The focus stays where it is. A tab with that
      * title is used again.

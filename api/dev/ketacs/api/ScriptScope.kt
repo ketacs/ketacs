@@ -29,6 +29,27 @@ interface ScriptScope {
     )
 
     /**
+     * Registers the command [name], which shows a menu above the minibuffer:
+     *
+     * ```kotlin
+     * menu("cue-menu", description = "Walk through the cues") {
+     *     group("Go to") {
+     *         key("n", "Next cue", "next-cue", stay = true)
+     *         key("p", "Previous cue", "previous-cue", stay = true)
+     *     }
+     * }
+     * ```
+     *
+     * The letter runs the entry. It is a command like any other: bind a key to
+     * it with [bind], and it runs from the palette too. See [MenuScope].
+     */
+    fun menu(name: String, description: String = "", block: MenuScope.() -> Unit) {
+        // A mistake in the menu is a problem of the script, not of the first use.
+        MenuScope().block()
+        command(name, description) { showMenu(name, block) }
+    }
+
+    /**
      * Records a load of [path] relative to the script root. [path] names a
      * folder when it ends with `/`, for example `lib/`, whose `.kts`
      * files load recursively in path order, or one script file, for example

@@ -41,7 +41,7 @@ use(copyExample)
 use(standardCommands)
 ```
 
-Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include `goto-test`, which switches between a file and its test, `create-branch`, which makes a git branch from a ticket and its title, selection uppercasing, `change-case`, which [shows the change before making it](#previewing-an-edit), `load-theme`, which [previews IDE themes](#previewing-a-choice), an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
+Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include `goto-test`, which switches between a file and its test, `create-branch`, which makes a git branch from a ticket and its title, `git-menu`, which shows git commands in a [menu](#menus), selection uppercasing, `change-case`, which [shows the change before making it](#previewing-an-edit), `load-theme`, which [previews IDE themes](#previewing-a-choice), an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
 
 ## Browse examples
 
@@ -523,6 +523,7 @@ A script may register several commands with `command(name, description = "") { �
 | `message(text)` | Show a transient message. |
 | `project`, `file`, `hasEditor`, `selection`, `argument`, `prefixArgument` | Read invocation context, any supplied argument and the universal argument. |
 | `readString`, `readInt`, `readChoice`, `confirm` | Prompt in the minibuffer, with optional defaults; `readString` also takes advisory `completions` and an argument `history`, and every prompt takes a `help` text that F1 shows while the prompt is open. Escape or C-g cancels the command. |
+| `showMenu(name) { … }` | Show a [menu](#menus) and run what the user chooses in it. |
 | `documentText()`, `currentLine()`, `caretOffset()` | Read the active document, the line at the tracked caret or the caret offset. |
 | `insert`, `replaceSelection`, `replaceRange`, `moveCaret` | Edit at the invocation's tracked target or use explicit UTF-16 offsets. |
 | `type(text)` | Type as the user does: the IDE indents new lines and closes brackets. `insert` puts in exactly the text. |
@@ -582,6 +583,56 @@ command("my-tools") {
 - A header key is one lower-case letter or digit. Give each key a distinct name. The editor reserves q, Escape and C-g for quitting. By default n and p move one line. Keys are local to the focused tab.
 - The body of a link or key runs later with a fresh `CommandContext`. Its editor is the read-only tab. Capture data you need from the original editor before calling `buffer`. Prefer small values such as file paths. You can prompt, open a file, run another command or rebuild the buffer.
 - Closing the tab releases its actions. Ketacs also closes script-built tabs when their command registry is replaced, for example after reloading or disabling scripts. Run the command again to open the current version.
+
+### Menus
+
+A menu shows a group of commands above the minibuffer, each behind one letter. It is a command like any other, so you can bind a key to it.
+
+```kotlin
+menu("cue-menu", description = "Walk through the cues") {
+    group("Go to") {
+        key("n", "Next cue", "next-cue", stay = true)
+        key("p", "Previous cue", "previous-cue", stay = true)
+    }
+    group("Do") {
+        key("f", "Follow", "follow-cue")
+        key("c", "Count the lines", enabled = { hasEditor }) {
+            message("${documentText().lines().size} lines")
+        }
+    }
+}
+bind("C-c n", "cue-menu")
+```
+
+- `key` takes the name of a command or an `ide:` action, or a block that works as the body of a command. A key is one character, and a capital letter is that letter with Shift.
+- The menu closes when an entry runs. With `stay = true` it stays open, so you can press the key again. An entry that asks for something takes the place of the menu until it is done.
+- An entry is gray while `enabled` returns `false` or its command does not exist. `enabled` runs on the thread of the user interface, so only look at things such as `file`, `selection` and `hasEditor` there.
+- Escape or C-g closes the menu. The arrow keys and Enter choose an entry too, and so does a click. F1 followed by a key shows the `help` of that entry, or the details of its command.
+
+Options change what the entries do. Their keys start with a `-`:
+
+```kotlin
+menu("log-menu", description = "Look at the git log") {
+    val all = option("-a", "All branches")
+    val count = option("-n", "Commits", 10)
+    val author = option("-u", "Author", "")
+    group("Log") {
+        key("l", "Show") {
+            val arguments = buildList {
+                addAll(listOf("log", "--oneline", "-n", "${count.value}", "--author=${author.value}"))
+                if (all.isOn) add("--all")
+            }
+            output("Git log").println(git(*arguments.toTypedArray()))
+        }
+    }
+}
+```
+
+An option without a value turns on and off, and the entries read `isOn`. One that starts with a number or a text asks for it in the minibuffer, and the entries read `value`. Changing an option keeps the menu open. Ketacs remembers the options until the IDE closes.
+
+`repeat` and macros run the same entry with the same options and don't show the menu. In a script, `executeWith("log-menu", "l -a -n=5")` does that. After entries that stay, end the answers with `"close"`.
+
+The block of `menu` runs when the script loads and again each time the menu opens, so put work in the entries and not next to them. To show a menu from the body of a command, use `showMenu(name) { … }`. Copy the example `git-menu` to start with a menu for git.
 
 ### Running programs
 

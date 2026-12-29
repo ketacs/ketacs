@@ -804,7 +804,13 @@ A sequence is a whitespace-separated list of at most four strokes; named keys in
 
 Bindings are published with the reload that loads them, in load plan order: init first, then the files init loads in the order of the `load` calls. A sequence that is already bound to another command keeps that earlier binding, and the conflicting `bind` becomes a warning in the diagnostics view located at its file. `unbind` removes a binding from the script layer and never removes a native IDE shortcut. A binding may precede the command it targets.
 
-Run `list-keybindings` to see the result: every binding that applies where you run it, including those of the project scripts and the active modes, as `keys  command  (origin)`, sorted by keys, with a short marker on commands the registry cannot resolve.
+Run `list-keybindings` in a file to open **\*Ketacs Bindings\***. The first view shows the keys that work in that file, including its active modes. The columns give the key, command and source. Warnings below the table explain rejected bindings.
+
+- Use n and p or the arrow keys to move. Enter describes the command without running it. Press q in help to come back.
+- Press e to open the declaring script. Ketacs looks for the literal key or feature name. For generated bindings it may only find the command or the file.
+- Press / to filter any column, ignoring case. Submit an empty filter to clear it.
+- Press a to include bindings from other modes. Inactive rows are marked. Unknown commands and ambiguous keys also have markers.
+- Press g to refresh. Reloading scripts updates the open table automatically. Press q, Escape or C-g to return to the original editor.
 
 **The keys are active.** The first stroke of every published binding is installed as a shortcut on the project frame, and your keymap is never written to. Pressing a first stroke runs a single-stroke binding at once, or, for a longer sequence, echoes the pending prefix such as `C-x …` and collects the next strokes in a temporary dispatcher. The prefix ends on the timeout, on `C-g` or `ESC`, or when the frame loses focus. After the hint delay a pending prefix shows its continuations as a list below the pending line: one row per continuation with the stroke, the command name and its description dimmed when it has one, and `…` for the continuations that need more strokes, ordered by stroke. Pressing `C-h` while a prefix is pending shows the list at once, unless the prefix binds `C-h` itself, which then runs as usual. The list never takes focus and disappears with the prefix.
 

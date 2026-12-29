@@ -298,7 +298,7 @@ type("private ")
 execute("ide:EditorDown")
 ```
 
-Click the header or focus the Kotlin preview and press t to stop, u to undo the last recorded step, d to remove lines, i to make text interactive, r to replay, a to apply to lines or s to save. Press q to focus your file again. These letters only act as shortcuts in the preview. Right-click for the full menu in a narrow window.
+Click the header or focus the Kotlin preview and press t to stop, u to undo the last recorded step, d to remove lines, i to make text interactive, r to replay, a to apply to lines or s to save. Press q to close the tool window. These letters only work in the preview, so while you are in your file the header shows the keys you bound to these commands instead, and you can click the rest. Right-click for the full menu in a narrow window.
 
 You can also run `kmacro-end-macro` to stop. The macro stays until you record the next one or close the project:
 

@@ -28,6 +28,8 @@ bind("M-s o", "occur", shadow = true)
 bind("M-g i", "imenu", shadow = true)
 bind("M-s h r", "highlight-regexp", shadow = true)
 bind("M-s h u", "unhighlight-regexp", shadow = true)
+bind("M-g n", "next-mark", shadow = true)
+bind("M-g p", "previous-mark", shadow = true)
 
 // Editing.
 bind("C-x u", "undo", shadow = true)

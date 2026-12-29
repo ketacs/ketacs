@@ -225,6 +225,21 @@ interface ScriptScope {
     }
 
     /**
+     * Registers the hook [id] to run [body] shortly after the text of an open
+     * file changed, once the changes pause.
+     *
+     * [body] runs with a [FileHookContext] as its receiver and cannot prompt
+     * the user. Changes made while it runs start another run afterwards, and
+     * [FileHookContext.showMarks] then leaves the marks as they are until
+     * that run. The id follows the command name rules and must be unique for
+     * this event within the script. The default implementation throws, as in
+     * [bind].
+     */
+    fun onTextChanged(id: String, body: suspend FileHookContext.() -> Unit) {
+        throw UnsupportedOperationException("This scope does not record hooks")
+    }
+
+    /**
      * Registers the hook [id] to run [body] after files of the project
      * changed on disk, also when another program changed them and when they
      * are not open in the IDE.

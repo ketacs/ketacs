@@ -42,7 +42,9 @@ interface FileHookContext : HookContext {
     /**
      * Shows [marks] in the editors of the file, like
      * [CommandContext.showMarks]. A mark outside the text is left out,
-     * because the user can type while the hook runs.
+     * because the user can type while the hook runs. In an
+     * [ScriptScope.onTextChanged] hook nothing changes when the user typed
+     * since the hook started, because it runs again for the new text.
      */
     suspend fun showMarks(id: String, marks: List<EditorMark>) {}
 }

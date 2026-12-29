@@ -283,6 +283,7 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `kmacro-start-macro`, `kmacro-end-macro`, `kmacro-end-and-call-macro` and `kmacro-name-last-macro` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
 - `apply-to-lines` runs a command on every selected line and `apply-macro-to-region-lines` does that with the last macro, see [Working on every selected line](#working-on-every-selected-line).
 - `explain-last-action` shows the last IDE action and the Kotlin that runs it, see [Explaining the last action](#explaining-the-last-action).
+- `next-mark` and `previous-mark` go to the marks your scripts show in the file, see [Marks in the editor](#marks-in-the-editor).
 
 `find-file` comes from the standard library as a script command instead of a
 built-in: it reads a path, opens the file when it exists and creates a missing
@@ -418,6 +419,7 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | `kmacro-start-macro`, `kmacro-end-macro` | C-x (, C-x ) |
 | `kmacro-end-and-call-macro` | C-x e |
 | `apply-macro-to-region-lines` | C-x C-k r |
+| `next-mark`, `previous-mark` | M-g n, M-g p |
 | `eval-expression` | M-: |
 
 The keys that move the caret run the IDE's own actions, so C-n and C-p also move through a completion list. They work in editors. In a tree, a list or a search field the IDE keeps its own meaning of the key.
@@ -685,12 +687,51 @@ editor closes or scripts are disabled.
 
 | Mark | What it shows |
 |---|---|
-| `EditorMark.Highlight(span, tooltip, look)` | The text in color, as `MarkLook.MATCH`, `WARNING` or `ERROR`. The tooltip is at its stripe next to the scrollbar. |
-| `EditorMark.LineHint(offset, text)` | Gray text after the end of the line |
-| `EditorMark.Gutter(offset, tooltip, command)` | An icon in the gutter. A click runs the command. |
+| `EditorMark.Highlight(span, tooltip, look)` | The text in color. The tooltip is at its stripe next to the scrollbar. |
+| `EditorMark.Inline(offset, text, look, command, argument)` | Text inside the line, in front of the character at the offset |
+| `EditorMark.LineHint(offset, text, look, command, argument)` | Text after the end of the line |
+| `EditorMark.LineAbove(offset, text, look, command, argument)` | Text on a line of its own above the line |
+| `EditorMark.Gutter(offset, tooltip, command, argument)` | An icon in the gutter |
 
-The hooks `onFileOpened` and `onAfterSave` have `showMarks` and
-`documentText` too, so a script can annotate every file you open:
+The `look` is `MarkLook.MATCH`, `MarkLook.WARNING` or `MarkLook.ERROR`, which
+use the colors of your color scheme, or a look of your own. Text without a look
+is gray.
+
+```kotlin
+val note = MarkLook.of {
+    background = "#FFF3B0"
+    darkBackground = "#4A4220"
+    bold = true
+}
+```
+
+A click on a mark with a `command` runs that command, and the `argument` of the
+mark is the `argument` of the command, as with `execute(name, argument)`. A
+clicked command with an argument is not added to the command history or to a
+macro, because it is about that one mark.
+
+`next-mark` and `previous-mark` move the caret from mark to mark and show what
+each one says. They visit the marks of all your scripts.
+
+The hooks `onFileOpened`, `onAfterSave` and `onTextChanged` have `showMarks` and
+`documentText` too. This script shows the color in front of every color code,
+in every file you open and while you type:
+
+```kotlin
+val colorCode = Regex("#[0-9A-Fa-f]{6}\\b")
+
+fun samples(text: String): List<EditorMark> = colorCode.findAll(text).map { code ->
+    EditorMark.Inline(code.range.first, "■ ", MarkLook.of { foreground = code.value })
+}.toList()
+
+onFileOpened("colors") { showMarks("colors", samples(documentText())) }
+onTextChanged("colors") { showMarks("colors", samples(documentText())) }
+```
+
+The `color-samples` example of `copy-example` also copies a code when you click
+its sample.
+
+Marks that take long to find are better updated when you save:
 
 ```kotlin
 fun longLines(text: String): List<EditorMark> {
@@ -994,6 +1035,7 @@ onFilesChanged("note-change") {
 | `onProjectOpened(id) { }` | after an opened project's scripts are ready | `projectName`, `projectPath`, `message`, `executeAction` |
 | `onFileOpened(id) { }` | after the IDE opened a file | `projectName`, `fileName`, `filePath`, `message`, `executeAction` |
 | `onAfterSave(id) { }` | after a file is saved in the IDE | `projectName`, `fileName`, `filePath`, `message`, `executeAction` |
+| `onTextChanged(id) { }` | shortly after the text of an open file changed | `projectName`, `fileName`, `filePath`, `message`, `executeAction` |
 | `onFilesChanged(id) { }` | after project files changed on disk | `projectName`, `fileNames`, `filePaths`, `message`, `executeAction` |
 | `onBuildFinished(id) { }` | after a build of the IDE ended, such as Build Project | `projectName`, `succeeded`, `message`, `executeAction` |
 | `onRunFinished(id) { }` | after a run configuration ended: a program, tests or a Gradle task | `projectName`, `runName`, `exitCode`, `succeeded`, `message`, `executeAction` |
@@ -1010,6 +1052,8 @@ onBranchChanged("update-submodules") {
 ```
 
 The `id` follows the command name rules and must be unique for its event within the script. A hook body may suspend but cannot prompt. Hooks run in the background, so a slow hook never blocks the IDE. Saves that arrive in a burst are collapsed into one run within 300 ms. A hook that fails three times in a row is turned off until its script loads again, and every failure is recorded in the diagnostics view. Reloading a script replaces its hooks, so a hook never runs twice for one event, and disabling scripts removes them all. Project scripts can register hooks too. They only see events of their own project.
+
+`onTextChanged` waits until the changes pause for 300 ms, so it does not run for every key you press. When you type on while it runs, its `showMarks` does nothing and the hook runs once more for the new text. A hook that changes the text of its own file, for example with `executeAction`, starts itself again.
 
 `onFilesChanged` also sees changes made by other programs, such as a `git checkout`, and the files need not be open. It runs when the IDE notices the change, which is often when you switch back to its window. Changes that arrive together are one run, and `fileNames` and `filePaths` hold all of them. Files outside the project content, such as build output, and deleted files are not reported. Changes made while the hook runs start another run afterwards, so a hook that writes project files on every run keeps starting itself.
 

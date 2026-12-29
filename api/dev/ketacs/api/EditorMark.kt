@@ -5,6 +5,10 @@ package dev.ketacs.api
  * [CommandContext.showMarks] and [FileHookContext.showMarks]. The offsets
  * are UTF-16 offsets in the document, and a mark moves along with the text
  * around it.
+ *
+ * A mark with a `command` can be clicked. The click runs the command with
+ * that name in the editor of the mark, and the `argument` of the mark is its
+ * [CommandContext.argument].
  */
 sealed interface EditorMark {
 
@@ -15,24 +19,41 @@ sealed interface EditorMark {
         val look: MarkLook = MarkLook.MATCH,
     ) : EditorMark
 
-    /** Shows [text] in gray after the end of the line that [offset] is in. */
-    data class LineHint(val offset: Int, val text: String) : EditorMark
+    /** Shows [text] after the end of the line that [offset] is in, in gray when it has no [look]. */
+    data class LineHint(
+        val offset: Int,
+        val text: String,
+        val look: MarkLook? = null,
+        val command: String? = null,
+        val argument: String? = null,
+    ) : EditorMark
+
+    /** Shows [text] inside the line, in front of the character at [offset], in gray when it has no [look]. */
+    data class Inline(
+        val offset: Int,
+        val text: String,
+        val look: MarkLook? = null,
+        val command: String? = null,
+        val argument: String? = null,
+    ) : EditorMark
 
     /**
-     * Shows an icon in the gutter of the line that [offset] is in. A click
-     * runs the command named [command], when there is one.
+     * Shows [text] on a line of its own above the line that [offset] is in,
+     * indented like that line, in gray when it has no [look].
      */
-    data class Gutter(val offset: Int, val tooltip: String, val command: String? = null) : EditorMark
-}
+    data class LineAbove(
+        val offset: Int,
+        val text: String,
+        val look: MarkLook? = null,
+        val command: String? = null,
+        val argument: String? = null,
+    ) : EditorMark
 
-/** What an [EditorMark.Highlight] looks like. The colors are those of the user's color scheme. */
-enum class MarkLook {
-    /** Like a search result. */
-    MATCH,
-
-    /** Like a warning of the IDE. */
-    WARNING,
-
-    /** Like an error of the IDE. */
-    ERROR,
+    /** Shows an icon in the gutter of the line that [offset] is in. */
+    data class Gutter(
+        val offset: Int,
+        val tooltip: String,
+        val command: String? = null,
+        val argument: String? = null,
+    ) : EditorMark
 }

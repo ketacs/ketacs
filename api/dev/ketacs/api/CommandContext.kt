@@ -62,7 +62,10 @@ interface CommandContext {
     val scriptsFolder: Path?
         get() = null
 
-    /** The argument supplied for this command invocation, or `null` when omitted. */
+    /**
+     * The argument supplied for this command invocation, or `null` when
+     * omitted. [execute] supplies one, and so does a click on an [EditorMark].
+     */
     val argument: String?
 
     /**

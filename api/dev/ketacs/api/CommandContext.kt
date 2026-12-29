@@ -108,6 +108,14 @@ interface CommandContext {
     fun message(text: String)
 
     /**
+     * Open or replace a named read-only editor tab. The block builds a
+     * snapshot. Local keys and links receive a fresh command context when
+     * activated and expire when the command registry is replaced.
+     */
+    suspend fun buffer(title: String, block: BufferScope.() -> Unit): Unit =
+        throw CommandAbortException("Interactive buffers are unavailable")
+
+    /**
      * Shows an empty output tab named [title] in the Ketacs tool window and
      * returns it to write to. The focus stays where it is. A tab with that
      * title is used again.

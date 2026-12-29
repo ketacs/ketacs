@@ -47,7 +47,7 @@ Commands saved under `commands/` run because the feature loads its folder. Run `
 
 Run `browse-examples` even with scripts turned off. Start with **hello-world**, press n for **greet**, and see how a command can ask a question only when its caller did not supply an argument. Keep going for selections, choices, hooks and configuration recipes. Press p to go back.
 
-Enter opens a read-only Kotlin file. Press h in the cookbook to inspect the corresponding declaration in `ScriptScope.kt`. Press w to copy just the code. These actions run nothing. Press q to leave the cookbook.
+Enter opens a read-only Kotlin file. Press h in the cookbook to inspect the corresponding declaration in `ScriptScope.kt` or `CommandContext.kt`. Press w to copy just the code. These actions run nothing. Press q to leave the cookbook.
 
 With `copy-example` enabled, c uses the same destination and overwrite protection as that command. It writes the bundled example to a new script file. Review the code first, especially hooks that will run automatically once loaded. For bindings, modes and styles, use w and paste the snippet into `init.kts` yourself.
 
@@ -549,6 +549,36 @@ command("list-todos", description = "List the TODOs of this file") {
     }
 }
 ```
+
+### Interactive editor buffers
+
+A command can open its own read-only editor tab. Put this in a loaded script and run `my-tools`. Press Enter on a link, click its text or press g to rebuild the page.
+
+```kotlin
+command("my-tools") {
+    buffer("*My Tools*") {
+        header {
+            key("g", "Refresh") { execute("my-tools") }
+            key("d", "Diagnostics") { execute("show-diagnostics") }
+        }
+        content {
+            line("Explore Ketacs")
+            line()
+            link("Read the cookbook") { execute("browse-examples") }
+            link("Inspect loaded scripts") { execute("list-scripts") }
+            link("Ask for a name") {
+                val name = readString("Name: ", default = "World")
+                message("Hello, $name!")
+            }
+        }
+    }
+}
+```
+
+- The opening command builds a snapshot. Use `line` for text and `link` for one actionable line. Reopening the same title replaces its contents. Use a short title without slashes or control characters.
+- A header key is one lower-case letter or digit. Give each key a distinct name. The editor reserves q, Escape and C-g for quitting. By default n and p move one line. Keys are local to the focused tab.
+- The body of a link or key runs later with a fresh `CommandContext`. Its editor is the read-only tab. Capture data you need from the original editor before calling `buffer`. Prefer small values such as file paths. You can prompt, open a file, run another command or rebuild the buffer.
+- Closing the tab releases its actions. Ketacs also closes script-built tabs when their command registry is replaced, for example after reloading or disabling scripts. Run the command again to open the current version.
 
 ### Running programs
 

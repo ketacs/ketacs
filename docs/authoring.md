@@ -249,7 +249,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `imenu` | Jump to a class, function or other declaration in this file | M-g i |
 | `highlight-add` | Color every match of a regular expression | M-s h r |
 | `highlight-remove` | Remove the colors of `highlight-add` | M-s h u |
-| `replace-regexp` | Replace every match of a regular expression, with a [preview](#previewing-an-edit) | |
+| `replace-regex` | Replace every match of a regular expression, with a [preview](#previewing-an-edit) | |
 | `query-replace` | Replace text match by match, asking each time | M-% |
 
 ### `std/processes.kts`
@@ -811,7 +811,7 @@ exception, the prompt shows its message and Enter does not accept the text.
 The command stops when the file changed while the prompt was open.
 
 `repeat`, macros and `apply-to-lines` give the same answer again without
-showing a prompt. `replace-regexp` in the standard library uses
+showing a prompt. `replace-regex` in the standard library uses
 `previewReplace`.
 
 ### Cues in the editor

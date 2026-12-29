@@ -89,17 +89,17 @@ command("highlight-remove", description = "Remove the colors of highlight-add") 
 // Replace every match of a regular expression in the selection, or from the
 // caret to the end of the file, like Emacs replace-regexp. The editor shows
 // every change while you type the new text, in which $1 is the first group.
-command("replace-regexp", description = "Replace every match of a regular expression") {
+command("replace-regex", description = "Replace every match of a regular expression") {
     if (!hasEditor) {
         message("No editor")
         return@command
     }
     val pattern = readString(
-        "Replace regexp: ",
+        "Replace regex: ",
         validate = { input ->
             if (runCatching { Regex(input) }.isSuccess) null else "Not a regular expression"
         },
-        history = "replace-regexp-from",
+        history = "replace-regex-from",
     )
     val text = documentText()
     val part = selectionSpan() ?: TextSpan(caretOffset(), text.length)
@@ -114,7 +114,7 @@ command("replace-regexp", description = "Replace every match of a regular expres
         return@command
     }
     val prompt = "Replace $pattern with: "
-    val changes = previewReplace(prompt, history = "replace-regexp-to") { typed ->
+    val changes = previewReplace(prompt, history = "replace-regex-to") { typed ->
         val matches = matcher()
         val found = mutableListOf<Replacement>()
         var copied = 0

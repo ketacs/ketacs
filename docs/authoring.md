@@ -43,6 +43,14 @@ use(standardCommands)
 
 Commands saved under `commands/` run because the feature loads its folder. Run `copy-example` to copy a bundled example into `commands/`. Examples include `goto-test`, which switches between a file and its test, `create-branch`, which makes a git branch from a ticket and its title, selection uppercasing, an ordered format-and-save action chain and a [hook that syncs Gradle](#example-sync-gradle-when-a-build-file-changes). Creation and example copying use exclusive file creation, so a filename collision leaves the existing file intact.
 
+## Browse examples
+
+Run `browse-examples` even with scripts turned off. Start with **hello-world**, press n for **greet**, and see how a command can ask a question only when its caller did not supply an argument. Keep going for selections, choices, hooks and configuration recipes. Press p to go back.
+
+Enter opens a read-only Kotlin file. Press h in the cookbook to inspect the corresponding declaration in `ScriptScope.kt`. Press w to copy just the code. These actions run nothing. Press q to leave the cookbook.
+
+With `copy-example` enabled, c uses the same destination and overwrite protection as that command. It writes the bundled example to a new script file. Review the code first, especially hooks that will run automatically once loaded. For bindings, modes and styles, use w and paste the snippet into `init.kts` yourself.
+
 ## The help buffer
 
 Ketacs opens one read-only **\*Ketacs Help\*** tab per project. You can move through it, select text and copy as in any editor. Follow a link by clicking it or moving to it with Tab and pressing Enter. The line above the text shows the main keys, and you can click them too.

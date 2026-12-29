@@ -74,13 +74,13 @@ The **Defined in** link opens the Kotlin API declaration. Related options open i
 
 **Kotlin scripts run with your IDE user's permissions.** Top-level Kotlin executes during loading, and a command's body executes on invocation. Review the entire root before approving it, including files synchronized or edited by someone else. Ketacs does not automatically run scripts from project repositories.
 
-The default root is `.ketacs/` in your home folder (`~/.ketacs`), and all your IDEs share it. The `.ketacs/` folder of a project is something else: it holds the scripts of that project. Choose another directory under **Settings → Tools → Ketacs**. Changing the directory retires the active script layer, and `enable-scripts` asks you to approve the new canonical path. Trust is local to the IDE profile, so every IDE asks once. To move your configuration, copy `init.kts` and the folders it loads, select the destination in settings and approve it in each IDE profile that should use it.
+The default root is `.ketacs/` in your home folder (`~/.ketacs`), and all your IDEs share it. The `.ketacs/` folder of a project is something else: it holds the scripts of that project. Choose another directory under **Settings → Tools → Ketacs**. Changing the directory retires the active script layer, and `scripts-enable` asks you to approve the new canonical path. Trust is local to the IDE profile, so every IDE asks once. To move your configuration, copy `init.kts` and the folders it loads, select the destination in settings and approve it in each IDE profile that should use it.
 
-Auto-reload is on by default for an approved root. It uses saved files, including supported external editor saves, atomic replacements, renames and edits from another IDE instance sharing the root. Give external changes a few seconds to appear. Each IDE instance compiles and publishes its own command layer. Coordinate edits to the same file with the editor's normal conflict handling. Use `disable-scripts` to retire the script layer, or set `-Dketacs.safeMode=true` in the IDE's custom VM options and restart for recovery.
+Auto-reload is on by default for an approved root. It uses saved files, including supported external editor saves, atomic replacements, renames and edits from another IDE instance sharing the root. Give external changes a few seconds to appear. Each IDE instance compiles and publishes its own command layer. Coordinate edits to the same file with the editor's normal conflict handling. Use `scripts-disable` to retire the script layer, or set `-Dketacs.safeMode=true` in the IDE's custom VM options and restart for recovery.
 
 ## Loading files
 
-Run `list-scripts` to see the last published configuration. Each row gives the file, its status and counts of declared commands, bindings and hooks. Press t to expand or fold a file, Enter to visit it, g to reload, d for diagnostics and q to go back. For the keys that actually apply to a particular editor, use `list-keybindings` there.
+Run `scripts-list` to see the last published configuration. Each row gives the file, its status and counts of declared commands, bindings and hooks. Press t to expand or fold a file, Enter to visit it, g to reload, d for diagnostics and q to go back. For the keys that actually apply to a particular editor, use `list-keybindings` there.
 
 **Last good** means the older version still runs. **Partial** means Ketacs accepted the file with errors. **Failed** means no version of the file loaded. Bundled files appear under `std/`. Only published project scripts appear under `project:`, so a revoked project disappears from the list.
 
@@ -129,7 +129,7 @@ bind("M-i s", "builtin:isearch-forward")
 
 The diagnostics note the replacement once, and `describe-command` shows it in the source line.
 
-These built-ins cannot be replaced, so a broken script can always be repaired: `execute-command`, `universal-argument`, `open-init`, `show-diagnostics`, `clear-script-cache`, `enable-scripts`, `disable-scripts`, `reload-scripts`, `approve-project-scripts` and `revoke-project-scripts`. Project scripts cannot replace any built-in: a project command with such a name is reachable only as `project:<name>`.
+These built-ins cannot be replaced, so a broken script can always be repaired: `execute-command`, `universal-argument`, `open-init`, `show-diagnostics`, `scripts-clear-cache`, `scripts-enable`, `scripts-disable`, `scripts-reload`, `scripts-approve-project` and `scripts-revoke-project`. Project scripts cannot replace any built-in: a project command with such a name is reachable only as `project:<name>`.
 
 ### Keys and extra commands of a feature
 
@@ -156,7 +156,7 @@ use(createCommand) {
 }
 ```
 
-Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `describe-option`, `reload-scripts`, `show-diagnostics`, `open-init`, `enable-scripts`, `disable-scripts`, `tutorial-start` and `open-docs`.
+Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `describe-option`, `scripts-reload`, `show-diagnostics`, `open-init`, `scripts-enable`, `scripts-disable`, `tutorial-start` and `open-docs`.
 
 ## Standard library
 
@@ -444,7 +444,7 @@ Ketacs remembers what it compiled: a successful script compile is cached in memo
 
 Every entry is keyed by the exact source bytes, the script's path relative to the root, the compile classpath and the compiler. Edit the script, move it, change the classpath or upgrade the IDE, and the entry misses and recompiles. A corrupt, truncated or outdated entry counts as a miss and is removed, so a damaged cache can only cost a recompile, never a wrong command, and the trust approval of a script is never replaced by the existence of a cache entry.
 
-The **Reuse compiled script results across IDE restarts** setting under **Settings → Tools → Ketacs** switches the disk cache off, and Ketacs then compiles every script it loads. `clear-script-cache` empties both the in-memory and the disk cache; sources and loaded commands stay untouched.
+The **Reuse compiled script results across IDE restarts** setting under **Settings → Tools → Ketacs** switches the disk cache off, and Ketacs then compiles every script it loads. `scripts-clear-cache` empties both the in-memory and the disk cache; sources and loaded commands stay untouched.
 
 ## Project scripts
 
@@ -453,23 +453,23 @@ A project can contribute Ketacs commands from `.ketacs/` below the project root:
 1. **Allow project scripts** is on in the Ketacs settings. Project scripts run with your IDE user's permissions, so this setting is the master decision.
 2. The global scripts are enabled and safe mode is off.
 3. The IDE reports the project as trusted.
-4. You approved the exact snapshot with `approve-project-scripts`, and the snapshot has no problems: a symlinked root, a file left out for size or a read error, or too many files refuse the whole snapshot, so a partial snapshot is never trusted. The snapshot covers the whole `.ketacs/` tree, including the folders init may load, so everything that runs comes from the approved snapshot and no file is ever read from disk outside it.
+4. You approved the exact snapshot with `scripts-approve-project`, and the snapshot has no problems: a symlinked root, a file left out for size or a read error, or too many files refuse the whole snapshot, so a partial snapshot is never trusted. The snapshot covers the whole `.ketacs/` tree, including the folders init may load, so everything that runs comes from the approved snapshot and no file is ever read from disk outside it.
 
 ### Approval
 
-`approve-project-scripts` reads a fresh snapshot, shows its state and the diff of added, changed and removed files, and asks for the inline `y`/`n` confirmation. `y` approves exactly the manifest of the snapshot that was shown and reloads the project layer from that same snapshot. If a file changes on disk between showing the snapshot and answering `y`, the reload sees the changed state and publishes nothing; run the command again after the changes. When the setting is off, the project is not IDE-trusted or the project has no scripts, the command explains why and approves nothing.
+`scripts-approve-project` reads a fresh snapshot, shows its state and the diff of added, changed and removed files, and asks for the inline `y`/`n` confirmation. `y` approves exactly the manifest of the snapshot that was shown and reloads the project layer from that same snapshot. If a file changes on disk between showing the snapshot and answering `y`, the reload sees the changed state and publishes nothing; run the command again after the changes. When the setting is off, the project is not IDE-trusted or the project has no scripts, the command explains why and approves nothing.
 
 Project commands are reachable as `project:<name>` and, while their name is unique, by bare name in that project. A project command named like a global command loses the bare name: the global command keeps winning, and the project command stays reachable as `project:<name>`. Project key bindings follow the same rule: the effective table is the global bindings first plus the project bindings, so a project bind on a globally bound sequence becomes a problem in the diagnostics view and global behavior never changes when you enter a repository, while a project bind on a free sequence works in that project's frames only.
 
 ### What invalidates an approval
 
-Editing, adding, renaming or deleting any file in `.ketacs/` invalidates the approval. Ketacs watches the directory, unpublishes the project layer at once and echoes one warning; nothing is ever auto-approved and there is no per-file last-good fallback for project scripts: a compile failure in one file unpublishes the whole project layer and its failures go to the diagnostics view. Re-run `approve-project-scripts` to load the new version.
+Editing, adding, renaming or deleting any file in `.ketacs/` invalidates the approval. Ketacs watches the directory, unpublishes the project layer at once and echoes one warning; nothing is ever auto-approved and there is no per-file last-good fallback for project scripts: a compile failure in one file unpublishes the whole project layer and its failures go to the diagnostics view. Re-run `scripts-approve-project` to load the new version.
 
 ### Revocation
 
-`revoke-project-scripts` removes the approval record, unpublishes the project layer and removes the project's key bindings; the commands and bindings are gone immediately. A project command invocation that is still running when the layer is unpublished is not stopped halfway and runs to completion, because Ketacs does not forcibly stop arbitrary JVM code; `disable-scripts` cancels every running script invocation, and safe mode (`-Dketacs.safeMode=true`) prevents scripts from evaluating at startup.
+`scripts-revoke-project` removes the approval record, unpublishes the project layer and removes the project's key bindings; the commands and bindings are gone immediately. A project command invocation that is still running when the layer is unpublished is not stopped halfway and runs to completion, because Ketacs does not forcibly stop arbitrary JVM code; `scripts-disable` cancels every running script invocation, and safe mode (`-Dketacs.safeMode=true`) prevents scripts from evaluating at startup.
 
-Turning **Allow project scripts** off in the settings also unpublishes the layer of every open project, and keeps the approvals. After you turn it on again, `reload-scripts` loads the approved scripts. A load that is still running when you revoke the approval, turn the setting off or disable the scripts stops before the code of the next script.
+Turning **Allow project scripts** off in the settings also unpublishes the layer of every open project, and keeps the approvals. After you turn it on again, `scripts-reload` loads the approved scripts. A load that is still running when you revoke the approval, turn the setting off or disable the scripts stops before the code of the next script.
 
 ### Trust is local
 
@@ -567,7 +567,7 @@ command("my-tools") {
             line("Explore Ketacs")
             line()
             link("Read the cookbook") { execute("browse-examples") }
-            link("Inspect loaded scripts") { execute("list-scripts") }
+            link("Inspect loaded scripts") { execute("scripts-list") }
             link("Ask for a name") {
                 val name = readString("Name: ", default = "World")
                 message("Hello, $name!")
@@ -1142,7 +1142,7 @@ Run `show-diagnostics` to open **\*Ketacs Diagnostics\***, newest first. Move be
 
 | Symptom | What to check |
 |---|---|
-| Command missing after saving | Check the selected root, its approval, and auto-reload. Use `reload-scripts` when auto-reload is off. Loadable files end in `.kts`; only the root's `init.kts` runs by itself, and other files run when init loads them. |
+| Command missing after saving | Check the selected root, its approval, and auto-reload. Use `scripts-reload` when auto-reload is off. Loadable files end in `.kts`; only the root's `init.kts` runs by itself, and other files run when init loads them. |
 | **Reload failed** and an old command still runs | Open **Ketacs** in the tool-window bar or run `show-diagnostics`. Select the error to open its source and compiler-reported position. Fix the issue and save. A failed edit leaves that file's last working generation active when one exists. |
 | **Loaded without the parts that have errors** | `init.kts` has an error and there is no earlier version to keep, as after an IDE start. Everything in it that has no error works. Ketacs leaves out each top-level statement with an error, and the statements that need it. When the code of `init.kts` throws, what comes after that line is missing too. Select the errors in the **Ketacs** tool window to fix them. |
 | Command name is reserved | The name belongs to a built-in that scripts cannot replace, see [Replacing a built-in](#replacing-a-built-in). Choose another name. |

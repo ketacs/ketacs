@@ -65,7 +65,7 @@ command("install-scripts", description = "Get scripts from a git repository") {
             val init = scriptsFolder!!.resolve("init.kts").toFile()
             val text = if (init.exists()) init.readText() else ""
             if (line !in text) init.writeText(text.trimEnd() + "\n\n// From $url\n$line\n")
-            execute("reload-scripts")
+            execute("scripts-reload")
         }
         "v" -> {
             scripts.take(10).forEach { openFile(folder.resolve(it).path) }
@@ -102,7 +102,7 @@ command("update-scripts", description = "Update the scripts of a git repository"
     output("Changes in ${folder.name}").println(git("diff", "HEAD", version))
     if (confirm("Use the new version of ${folder.name}?")) {
         git("merge", "--quiet", "--ff-only", version)
-        execute("reload-scripts")
+        execute("scripts-reload")
     } else {
         message("${folder.name} is unchanged")
     }

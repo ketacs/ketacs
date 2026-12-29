@@ -20,7 +20,7 @@ such as IntelliJ IDEA 2026.2. There is nothing else to install.
 ## Uninstall
 
 Uninstall Ketacs under **Settings → Plugins**. Your scripts stay where they
-are. To empty the compiled script cache too, run `clear-script-cache`
+are. To empty the compiled script cache too, run `scripts-clear-cache`
 before you uninstall.
 
 ## Where it is verified

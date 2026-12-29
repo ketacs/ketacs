@@ -591,11 +591,11 @@ A menu shows a group of commands above the minibuffer, each behind one letter. I
 ```kotlin
 menu("cue-menu", description = "Walk through the cues") {
     group("Go to") {
-        key("n", "Next cue", "next-cue", stay = true)
-        key("p", "Previous cue", "previous-cue", stay = true)
+        key("n", "Next cue", "cue-next", stay = true)
+        key("p", "Previous cue", "cue-previous", stay = true)
     }
     group("Do") {
-        key("f", "Follow", "follow-cue")
+        key("f", "Follow", "cue-follow")
         key("c", "Count the lines", enabled = { hasEditor }) {
             message("${documentText().lines().size} lines")
         }

@@ -34,8 +34,8 @@ interface ScriptScope {
      * ```kotlin
      * menu("cue-menu", description = "Walk through the cues") {
      *     group("Go to") {
-     *         key("n", "Next cue", "next-cue", stay = true)
-     *         key("p", "Previous cue", "previous-cue", stay = true)
+     *         key("n", "Next cue", "cue-next", stay = true)
+     *         key("p", "Previous cue", "cue-previous", stay = true)
      *     }
      * }
      * ```

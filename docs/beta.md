@@ -1,4 +1,4 @@
-# Ketacs 0.5 beta
+# Ketacs 0.6 beta
 
 Ketacs adds a keyboard-first command line to JetBrains IDEs and lets you
 write your own commands in Kotlin script files that load without a
@@ -48,6 +48,14 @@ Start with the [authoring guide](authoring.md). A good first hour:
    approve them with `scripts-approve-project`.
 11. **The native API.** `ide.read { }` and `ide.writeCommand { }` give a
    command the real IntelliJ objects when the portable API is not enough.
+12. **See an edit first.** Run `replace-regex` in a file you know and watch
+   the changes while you type. Run `select-code`, choose the function names
+   and type.
+13. **A menu of your own.** Run `copy-example`, choose `git-menu` and run the
+   new command. Then add an entry to it, see
+   [Menus](authoring.md#menus).
+14. **Cues.** Copy the example `color-samples`, type a color code such as
+   `#3574F0` and click the sample in front of it.
 
 ## Known limitations
 

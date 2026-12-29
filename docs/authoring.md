@@ -1246,8 +1246,8 @@ The primary target is IntelliJ IDEA 2026.2 (build IU-262.8665.258). The secondar
 
 ### Keyboard compatibility
 
-Key bindings match the key, not the typed character, so `C-c a` follows the
-letter your layout puts on a key. In the minibuffer input, characters typed
+Key bindings match the character a key types, so `C-c a` follows the letter
+your layout puts on a key, and punctuation keys work the same way. In the minibuffer input, characters typed
 with the AltGr combination now reach the input on every platform. Windows
 reports AltGr as Ctrl+Alt, and the key handler accepts that combination, so
 `@`, `{`, `[`, `\` and `|` type on AltGr layouts. On macOS the Option key
@@ -1257,6 +1257,6 @@ prompt-history meaning without inserting the character the same press types.
 Key bindings do not work inside modal dialogs, and opening one cancels a
 pending prefix.
 
-Ketacs is tested in IntelliJ IDEA and Android Studio on Linux X11 with a US
-keyboard layout. Windows, macOS, Wayland, other layouts such as AZERTY, and
-IdeaVim are not tested yet.
+Ketacs is tested in IntelliJ IDEA and Android Studio on Linux X11, with US and
+Belgian AZERTY keys. Windows, macOS, other layouts and IdeaVim are not tested
+yet. The [beta page](beta.md) lists what else is not verified.

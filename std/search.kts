@@ -135,26 +135,26 @@ command("replace-regex", description = "Replace every match of a regular express
 // The match is searched case sensitively and forward from the caret only,
 // with no wrap around the end of the document; both prompts are literal
 // strings, not regexes.
-command("query-replace", description = "Replace text match by match, asking each time") {
+command("replace-ask", description = "Replace text match by match, asking each time") {
     if (!hasEditor) {
         message("No editor")
         return@command
     }
     // An edit that does nothing refuses a read-only file before any question.
-    edit("query-replace") {}
+    edit("replace-ask") {}
     // Spaces are text to search for too, so only the empty answer is refused.
-    val from = readString("Query replace: ", history = "query-replace-from")
+    val from = readString("Replace: ", history = "replace-ask-from")
     if (from.isEmpty()) {
         message("Nothing to replace")
         return@command
     }
-    val to = readString("Query replace $from with: ", history = "query-replace-to")
+    val to = readString("Replace $from with: ", history = "replace-ask-to")
     val choices = listOf(
         Choice("y", "y", "Replace this match"),
         Choice("n", "n", "Skip this match"),
         Choice("!", "!", "Replace every remaining match"),
         Choice(".", ".", "Replace this match and stop"),
-        Choice("q", "q", "Stop query-replace"),
+        Choice("q", "q", "Stop replacing"),
     )
     var pos = caretOffset()
     var replaced = 0
@@ -179,7 +179,7 @@ command("query-replace", description = "Replace text match by match, asking each
                 "q" -> break
             }
         }
-        edit("query-replace") { replaceRange(i, i + from.length, to) }
+        edit("replace-ask") { replaceRange(i, i + from.length, to) }
         replaced++
         pos = i + to.length
         if (answer == ".") break

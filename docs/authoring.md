@@ -250,7 +250,7 @@ The generated `init.kts` already contains this line, so the library commands joi
 | `highlight-add` | Color every match of a regular expression | M-s h r |
 | `highlight-remove` | Remove the colors of `highlight-add` | M-s h u |
 | `replace-regex` | Replace every match of a regular expression, with a [preview](#previewing-an-edit) | |
-| `query-replace` | Replace text match by match, asking each time | M-% |
+| `replace-ask` | Replace text match by match, asking each time | M-% |
 
 ### `std/processes.kts`
 
@@ -740,7 +740,7 @@ command("goto-todo", description = "Jump to a TODO in this file") {
 }
 ```
 
-`occur`, `imenu` and `query-replace` in the standard library use it. A choice
+`occur`, `imenu` and `replace-ask` in the standard library use it. A choice
 about several places takes them as a list in `previews`, as `select-code` does.
 
 ### Previewing a choice

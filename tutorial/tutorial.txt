@@ -251,7 +251,7 @@ goto-line. describe-command shows which library file a command comes
 from. Run copy-std to copy one library command into commands/ and
 change it your way; delete the copy and the library version comes
 back. The library also covers regions and search: yank pastes, and
-query-replace replaces match by match. use(emacsKeys) in init.kts
+replace-ask replaces match by match. use(emacsKeys) in init.kts
 binds the Emacs keys of the library, like C-x C-s for save-buffer
 and M-g g for goto-line. Those keys win over the IDE's own keys, and
 your IDE keymap does not change. Try goto-line now: it asks for a

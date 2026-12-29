@@ -61,7 +61,6 @@ Ketacs opens one read-only **\*Ketacs Help\*** tab per project. You can move thr
 | Tab / Shift+Tab | Move to the next / previous link |
 | Enter | Follow the link at the caret |
 | l / r | Go back / forward in help history |
-| g | Refresh the page by hand, as in Emacs |
 | w | Copy the Kotlin example on an option page |
 | e | Open the option in `init.kts` when scripts are enabled |
 
@@ -271,7 +270,7 @@ The Emacs key column comes from `std/emacs-keys.kts` and is empty where the libr
 With `use(standardCommands)` on, these interactive built-ins join the palette too:
 
 - `isearch-forward` and `isearch-backward` search the editor as you type: C-s and C-r step to the next or previous match, a failing search wraps on the next step, Enter keeps the caret and Escape returns it to where the search started.
-- `list-buffers` opens **\*Buffer List\***. The most recent tabs come first. An asterisk marks unsaved edits. Use n and p to move and Enter to visit. Press d to mark a tab for closing and advance, u to unmark the current row, then x to close all rows marked D. This uses the IDE’s normal tab close operation. Files stay on disk. Press g to refresh, or q to leave without applying pending marks.
+- `list-buffers` opens **\*Buffer List\***. The most recent tabs come first. An asterisk marks unsaved edits. Use n and p to move and Enter to visit. Press d to mark a tab for closing and advance, u to unmark the current row, then x to close all rows marked D. This uses the IDE’s normal tab close operation. Files stay on disk. The list follows tab changes, renames, edits and saves automatically. Press q to leave without applying pending marks.
 - `switch-to-buffer` and `kill-buffer` pick from the files open in editors, most recently used first.
 - `recentf-open` picks from the files the project had open lately, also the closed ones. It has no Emacs key, as in Emacs itself.
 - `copy-std` copies one library command into your commands folder.
@@ -856,7 +855,7 @@ Run `list-keybindings` in a file to open **\*Ketacs Bindings\***. The first view
 - Press e to open the declaring script. Ketacs looks for the literal key or feature name. For generated bindings it may only find the command or the file.
 - Press / to filter any column, ignoring case. Submit an empty filter to clear it.
 - Press a to include bindings from other modes. Inactive rows are marked. Unknown commands and ambiguous keys also have markers.
-- Press g to refresh. Reloading scripts updates the open table automatically. Press q, Escape or C-g to return to the original editor.
+- Reloading scripts updates the open table automatically. Press q, Escape or C-g to return to the original editor.
 
 **The keys are active.** The first stroke of every published binding is installed as a shortcut on the project frame, and your keymap is never written to. Pressing a first stroke runs a single-stroke binding at once, or, for a longer sequence, echoes the pending prefix such as `C-x …` and collects the next strokes in a temporary dispatcher. The prefix ends on the timeout, on `C-g` or `ESC`, or when the frame loses focus. After the hint delay a pending prefix shows its continuations as a list below the pending line: one row per continuation with the stroke, the command name and its description dimmed when it has one, and `…` for the continuations that need more strokes, ordered by stroke. Pressing `C-h` while a prefix is pending shows the list at once, unless the prefix binds `C-h` itself, which then runs as usual. The list never takes focus and disappears with the prefix.
 

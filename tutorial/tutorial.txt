@@ -15,7 +15,7 @@ The line at the top shows every step: # is done and - is still open.
 Click an underlined command to run it, or try it yourself in the
 palette.
 
-To come back, run help-with-tutorial (C-h t with Emacs keys) or use the
+To come back, run tutorial-start (C-h t with Emacs keys) or use the
 Help menu. Ketacs remembers your checkmarks. Run tutorial-reset to
 clear them.
 
@@ -105,12 +105,12 @@ Repeating yourself
 ==================
 
 The recent successful commands at the top of the palette are the ones
-you reach for most. command-history opens a browsable list of your
+you reach for most. history-list opens a browsable list of your
 recent invocations; selecting a row runs that command again. While the
 palette is open, M-p and M-n walk your successful history into the
 input.
 
-[ ] 6. Run command-history.
+[ ] 6. Run history-list.
 
 Your commands and the IDE's
 ===========================
@@ -135,9 +135,9 @@ front of you.
 Keys
 ====
 
-Your scripts can bind keys to commands. bind("M-i r", "reload-scripts")
-binds M-i r to the command reload-scripts. Put the line in init.kts and
-run reload-scripts once by name. From then on the key does it: press
+Your scripts can bind keys to commands. bind("M-i r", "scripts-reload")
+binds M-i r to the command scripts-reload. Put the line in init.kts and
+run scripts-reload once by name. From then on the key does it: press
 M-i, then r.
 
 You know C-, M- and S- by now. On a Mac there is also D- for Command.
@@ -185,7 +185,7 @@ and after(otherFeature) to use this feature only when the other one is
 used.
 
 Try it: change use(copyExample) to use(copyExample) { enabled = false },
-save, run reload-scripts, and copy-example is gone from the palette.
+save, run scripts-reload, and copy-example is gone from the palette.
 Change it back to use(copyExample), save and reload, and copy-example
 returns.
 
@@ -211,7 +211,7 @@ that somebody else wrote. You decide twice:
 
 1. Turn on Allow project scripts under Settings, Tools, Ketacs. You do
    this once for all projects.
-2. Run approve-project-scripts. It lists the script files of this
+2. Run scripts-approve-project. It lists the script files of this
    project and asks for y or n. Read the files before you answer y: they
    run with your IDE user's permissions.
 
@@ -226,10 +226,10 @@ one of the project then runs as project:project-hello.
 An approval counts for the files exactly as you saw them. Change the
 message in project-hello.kts and save: Ketacs removes the project
 commands and tells you that the scripts changed. This also happens when
-a git pull brings in a new version. Run approve-project-scripts again to
+a git pull brings in a new version. Run scripts-approve-project again to
 see which files changed and to load them.
 
-To stop using the scripts of a project, run revoke-project-scripts. Do
+To stop using the scripts of a project, run scripts-revoke-project. Do
 that now if you only wanted to try it, and delete the .ketacs/ folder
 you made.
 
@@ -240,7 +240,7 @@ Where next
 
 open-docs opens the Ketacs documentation in your browser. Run
 describe-command on any command to learn more, and run
-help-with-tutorial whenever you want this file back.
+tutorial-start whenever you want this file back.
 
 The standard library
 ====================

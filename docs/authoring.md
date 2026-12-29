@@ -12,7 +12,7 @@ Run **`describe-option`** (C-h v with Emacs keys) to explore settings. Try `hide
 
 Use `edit-command` to return to a loaded script. Use `describe-command` to see its ID, description, aliases, source, requirements, shortcuts, load status, generation and contextual availability. Built-ins and IDE actions show identifying information when selected in `edit-command`. Use `describe-key` to learn which command a key sequence runs: the prompt captures your strokes and echoes the command it runs, with its description, without running it.
 
-Run `help-with-tutorial` (C-h t with Emacs keys) to open the guided tutorial. Press `p` for the previous step or `n` for the next. The line at the top shows the fourteen steps, with `#` for a completed step and `-` for an open one. Click an underlined command to run it or type it in the palette. The tutorial checks off exercises as you do them and remembers your progress across IDE restarts. Run `tutorial-reset` to clear the checkmarks.
+Run `tutorial-start` (C-h t with Emacs keys) to open the guided tutorial. Press `p` for the previous step or `n` for the next. The line at the top shows the fourteen steps, with `#` for a completed step and `-` for an open one. Click an underlined command to run it or type it in the palette. The tutorial checks off exercises as you do them and remembers your progress across IDE restarts. Run `tutorial-reset` to clear the checkmarks.
 
 Run `open-init` to open the root's `init.kts`. Only this file runs by itself. Ketacs creates the init when you approve the root, or when you answer the trust question with `v`, which opens it without enabling anything; it explains the model in comments, binds M-x and turns on the default features:
 
@@ -74,13 +74,13 @@ The **Defined in** link opens the Kotlin API declaration. Related options open i
 
 **Kotlin scripts run with your IDE user's permissions.** Top-level Kotlin executes during loading, and a command's body executes on invocation. Review the entire root before approving it, including files synchronized or edited by someone else. Ketacs does not automatically run scripts from project repositories.
 
-The default root is `.ketacs/` in your home folder (`~/.ketacs`), and all your IDEs share it. The `.ketacs/` folder of a project is something else: it holds the scripts of that project. Choose another directory under **Settings → Tools → Ketacs**. Changing the directory retires the active script layer, and `enable-scripts` asks you to approve the new canonical path. Trust is local to the IDE profile, so every IDE asks once. To move your configuration, copy `init.kts` and the folders it loads, select the destination in settings and approve it in each IDE profile that should use it.
+The default root is `.ketacs/` in your home folder (`~/.ketacs`), and all your IDEs share it. The `.ketacs/` folder of a project is something else: it holds the scripts of that project. Choose another directory under **Settings → Tools → Ketacs**. Changing the directory retires the active script layer, and `scripts-enable` asks you to approve the new canonical path. Trust is local to the IDE profile, so every IDE asks once. To move your configuration, copy `init.kts` and the folders it loads, select the destination in settings and approve it in each IDE profile that should use it.
 
-Auto-reload is on by default for an approved root. It uses saved files, including supported external editor saves, atomic replacements, renames and edits from another IDE instance sharing the root. Give external changes a few seconds to appear. Each IDE instance compiles and publishes its own command layer. Coordinate edits to the same file with the editor's normal conflict handling. Use `disable-scripts` to retire the script layer, or set `-Dketacs.safeMode=true` in the IDE's custom VM options and restart for recovery.
+Auto-reload is on by default for an approved root. It uses saved files, including supported external editor saves, atomic replacements, renames and edits from another IDE instance sharing the root. Give external changes a few seconds to appear. Each IDE instance compiles and publishes its own command layer. Coordinate edits to the same file with the editor's normal conflict handling. Use `scripts-disable` to retire the script layer, or set `-Dketacs.safeMode=true` in the IDE's custom VM options and restart for recovery.
 
 ## Loading files
 
-Run `list-scripts` to see the last published configuration. Each row gives the file, its status and counts of declared commands, bindings and hooks. Press t to expand or fold a file, Enter to visit it, g to reload, d for diagnostics and q to go back. For the keys that actually apply to a particular editor, use `list-keybindings` there.
+Run `scripts-list` to see the last published configuration. Each row gives the file, its status and counts of declared commands, bindings and hooks. Press t to expand or fold a file, Enter to visit it, g to reload, d for diagnostics and q to go back. For the keys that actually apply to a particular editor, use `list-keybindings` there.
 
 **Last good** means the older version still runs. **Partial** means Ketacs accepted the file with errors. **Failed** means no version of the file loaded. Bundled files appear under `std/`. Only published project scripts appear under `project:`, so a revoked project disappears from the list.
 
@@ -129,7 +129,7 @@ bind("M-i s", "builtin:isearch-forward")
 
 The diagnostics note the replacement once, and `describe-command` shows it in the source line.
 
-These built-ins cannot be replaced, so a broken script can always be repaired: `execute-command`, `universal-argument`, `open-init`, `show-diagnostics`, `clear-script-cache`, `enable-scripts`, `disable-scripts`, `reload-scripts`, `approve-project-scripts` and `revoke-project-scripts`. Project scripts cannot replace any built-in: a project command with such a name is reachable only as `project:<name>`.
+These built-ins cannot be replaced, so a broken script can always be repaired: `execute-command`, `universal-argument`, `open-init`, `show-diagnostics`, `scripts-clear-cache`, `scripts-enable`, `scripts-disable`, `scripts-reload`, `scripts-approve-project` and `scripts-revoke-project`. Project scripts cannot replace any built-in: a project command with such a name is reachable only as `project:<name>`.
 
 ### Keys and extra commands of a feature
 
@@ -156,7 +156,7 @@ use(createCommand) {
 }
 ```
 
-Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `describe-option`, `reload-scripts`, `show-diagnostics`, `open-init`, `enable-scripts`, `disable-scripts`, `help-with-tutorial` and `open-docs`.
+Only `init.kts` may use features; a `use` call in any other file produces an error diagnostic and does not turn the feature on. A feature whose `enabled` keyword is `false` stays off. The generated `init.kts` turns `create-command`, `copy-example` and `standardCommands` on, with `folder = "commands/"` for `create-command`. The always-on commands, available even with a broken init, are `execute-command`, `describe-command`, `describe-key`, `describe-option`, `scripts-reload`, `show-diagnostics`, `open-init`, `scripts-enable`, `scripts-disable`, `tutorial-start` and `open-docs`.
 
 ## Standard library
 
@@ -282,10 +282,10 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `eval-expression` asks for Kotlin code, runs it once as the body of a command and shows the value of the last expression, so `documentText().length` shows the size of the file and `insert("x")` edits it. It needs enabled scripts, and the first use takes longer because it starts the compiler. The compile caches do not keep the code, but the prompt history does. A command that executes it does not wait for it. To keep what you tried, run `save-last-command`, see [Turning an expression into a command](#turning-an-expression-into-a-command).
 - `repeat`, also found as `repeat-last-command`, runs the last command that succeeded again with the same answers. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
 - `save-last-command` turns the last command into a Kotlin command and `bind-last-command` gives it a key, see [Repeating, saving and binding earlier commands](#repeating-saving-and-binding-earlier-commands).
-- `kmacro-start-macro`, `kmacro-end-macro`, `kmacro-end-and-call-macro` and `kmacro-name-last-macro` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
-- `apply-to-lines` runs a command on every selected line and `apply-macro-to-region-lines` does that with the last macro, see [Working on every selected line](#working-on-every-selected-line).
+- `macro-start`, `macro-end`, `macro-call` and `macro-name-last` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
+- `apply-to-lines` runs a command on every selected line and `macro-apply-to-region-lines` does that with the last macro, see [Working on every selected line](#working-on-every-selected-line).
 - `explain-last-action` shows the last IDE action and the Kotlin that runs it, see [Explaining the last action](#explaining-the-last-action).
-- `next-cue` and `previous-cue` go to the cues your scripts show in the file and `follow-cue` runs the command of one, see [Cues in the editor](#cues-in-the-editor).
+- `cue-next` and `cue-previous` go to the cues your scripts show in the file and `cue-follow` runs the command of one, see [Cues in the editor](#cues-in-the-editor).
 
 `find-file` comes from the standard library as a script command instead of a
 built-in: it reads a path, opens the file when it exists and creates a missing
@@ -293,7 +293,7 @@ one after a y-or-n question.
 
 ### Recording a macro
 
-Show Ketacs what to do once and get the Kotlin for it. Run `kmacro-start-macro` and do your work. The Macro tab of the Ketacs tool window shows each action as a line of Kotlin while you go:
+Show Ketacs what to do once and get the Kotlin for it. Run `macro-start` and do your work. The Macro tab of the Ketacs tool window shows each action as a line of Kotlin while you go:
 
 ```kotlin
 execute("ide:EditorLineStart")
@@ -303,17 +303,17 @@ execute("ide:EditorDown")
 
 Click the header or focus the Kotlin preview and press t to stop, u to undo the last recorded step, d to remove lines, i to make text interactive, r to replay, a to apply to lines or s to save. Press q to close the tool window. These letters only work in the preview, so while you are in your file the header shows the keys you bound to these commands instead, and you can click the rest. Right-click for the full menu in a narrow window.
 
-You can also run `kmacro-end-macro` to stop. The macro stays until you record the next one or close the project:
+You can also run `macro-end` to stop. The macro stays until you record the next one or close the project:
 
 | Button | What it does |
 |---|---|
-| Stop | Ends the recording, as `kmacro-end-macro`. |
+| Stop | Ends the recording, as `macro-end`. |
 | Undo Last | Takes the last action out of the macro. The text in the editor stays as it is. |
 | Remove | Takes the selected lines out of the macro, or the line with the caret. |
-| Replay | Does the macro again at the caret of the editor, as `kmacro-end-and-call-macro`. One Undo takes the whole replay back. |
-| Apply to Lines | Does the macro on every selected line of the editor, as `apply-macro-to-region-lines`. |
+| Replay | Does the macro again at the caret of the editor, as `macro-call`. One Undo takes the whole replay back. |
+| Apply to Lines | Does the macro on every selected line of the editor, as `macro-apply-to-region-lines`. |
 | Make Interactive | Asks for a text each time instead of repeating it. |
-| Save as Command | Writes the macro as a Kotlin command, as `kmacro-name-last-macro`. |
+| Save as Command | Writes the macro as a Kotlin command, as `macro-name-last`. |
 
 To make a macro interactive, select the text that should differ, such as `private` in `type("private ")`, press **Make Interactive** and give the input a name, such as `Modifier`:
 
@@ -351,11 +351,11 @@ command("list-item", description = "Make the line an item of a list") {
 
 The list shows your commands and those of the standard library. For an IDE action, type its ID, such as `ide:EditorToggleCase`. A command that asks for input does so on the first line and gets the same answers on the others, but a yes or no question is asked on every line. Lines without text are left out. One Undo takes everything back. When the command fails, it stops there and the message names the line.
 
-`apply-macro-to-region-lines`, or **Apply to Lines** in the Macro tab, does the last macro on every selected line. The macro starts at the beginning of each line, so it does not have to move to the next one itself.
+`macro-apply-to-region-lines`, or **Apply to Lines** in the Macro tab, does the last macro on every selected line. The macro starts at the beginning of each line, so it does not have to move to the next one itself.
 
 ### Repeating, saving and binding earlier commands
 
-`command-history` lists the commands you ran, each with the answers you gave it, such as `goto-line "42"`. Type to filter by command or by answer. Enter runs the selected one again with the same answers, and a yes or no question is always asked again. M-RET (Alt+Enter) shows its Kotlin and lists what else you can do:
+`history-list` lists the commands you ran, each with the answers you gave it, such as `goto-line "42"`. Type to filter by command or by answer. Enter runs the selected one again with the same answers, and a yes or no question is always asked again. M-RET (Alt+Enter) shows its Kotlin and lists what else you can do:
 
 | Choice | What it does |
 |---|---|
@@ -372,7 +372,7 @@ command("goto-line-42", description = "Run goto-line with \"42\"") {
 }
 ```
 
-A universal argument is repeated too, but a script cannot pass one on, so the saved command says in a comment that it is missing. Ketacs keeps the answers in memory only: after a restart of the IDE the list still has the commands, without their answers. `clear-history` forgets both.
+A universal argument is repeated too, but a script cannot pass one on, so the saved command says in a comment that it is missing. Ketacs keeps the answers in memory only: after a restart of the IDE the list still has the commands, without their answers. `history-clear` forgets both.
 
 ### Turning an expression into a command
 
@@ -385,7 +385,7 @@ command("line-count", description = "Evaluate documentText().lines().size") {
 }
 ```
 
-The code itself becomes the body, so you can go on from there. Code that edits and has no value is saved as you typed it. `bind-last-command` saves it with a key at once, and M-RET in `command-history` does both for older code. **Edit and run** there opens the code in the prompt to change it first.
+The code itself becomes the body, so you can go on from there. Code that edits and has no value is saved as you typed it. `bind-last-command` saves it with a key at once, and M-RET in `history-list` does both for older code. **Edit and run** there opens the code in the prompt to change it first.
 
 ### Explaining the last action
 
@@ -415,13 +415,13 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | `isearch-forward`, `isearch-backward` | C-s, C-r |
 | `list-buffers` | C-x C-b |
 | `switch-to-buffer`, `kill-buffer` | C-x b, C-x k |
-| `help-with-tutorial` | C-h t |
+| `tutorial-start` | C-h t |
 | `describe-key`, `describe-option`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h v, C-h w, C-h a, C-h m |
 | `universal-argument`, `repeat` | C-u, C-x z |
-| `kmacro-start-macro`, `kmacro-end-macro` | C-x (, C-x ) |
-| `kmacro-end-and-call-macro` | C-x e |
-| `apply-macro-to-region-lines` | C-x C-k r |
-| `next-cue`, `previous-cue`, `follow-cue` | M-g n, M-g p, M-g RET |
+| `macro-start`, `macro-end` | C-x (, C-x ) |
+| `macro-call` | C-x e |
+| `macro-apply-to-region-lines` | C-x C-k r |
+| `cue-next`, `cue-previous`, `cue-follow` | M-g n, M-g p, M-g RET |
 | `eval-expression` | M-: |
 
 The keys that move the caret run the IDE's own actions, so C-n and C-p also move through a completion list. They work in editors. In a tree, a list or a search field the IDE keeps its own meaning of the key.
@@ -445,7 +445,7 @@ Ketacs remembers what it compiled: a successful script compile is cached in memo
 
 Every entry is keyed by the exact source bytes, the script's path relative to the root, the compile classpath and the compiler. Edit the script, move it, change the classpath or upgrade the IDE, and the entry misses and recompiles. A corrupt, truncated or outdated entry counts as a miss and is removed, so a damaged cache can only cost a recompile, never a wrong command, and the trust approval of a script is never replaced by the existence of a cache entry.
 
-The **Reuse compiled script results across IDE restarts** setting under **Settings → Tools → Ketacs** switches the disk cache off, and Ketacs then compiles every script it loads. `clear-script-cache` empties both the in-memory and the disk cache; sources and loaded commands stay untouched.
+The **Reuse compiled script results across IDE restarts** setting under **Settings → Tools → Ketacs** switches the disk cache off, and Ketacs then compiles every script it loads. `scripts-clear-cache` empties both the in-memory and the disk cache; sources and loaded commands stay untouched.
 
 ## Project scripts
 
@@ -454,23 +454,23 @@ A project can contribute Ketacs commands from `.ketacs/` below the project root:
 1. **Allow project scripts** is on in the Ketacs settings. Project scripts run with your IDE user's permissions, so this setting is the master decision.
 2. The global scripts are enabled and safe mode is off.
 3. The IDE reports the project as trusted.
-4. You approved the exact snapshot with `approve-project-scripts`, and the snapshot has no problems: a symlinked root, a file left out for size or a read error, or too many files refuse the whole snapshot, so a partial snapshot is never trusted. The snapshot covers the whole `.ketacs/` tree, including the folders init may load, so everything that runs comes from the approved snapshot and no file is ever read from disk outside it.
+4. You approved the exact snapshot with `scripts-approve-project`, and the snapshot has no problems: a symlinked root, a file left out for size or a read error, or too many files refuse the whole snapshot, so a partial snapshot is never trusted. The snapshot covers the whole `.ketacs/` tree, including the folders init may load, so everything that runs comes from the approved snapshot and no file is ever read from disk outside it.
 
 ### Approval
 
-`approve-project-scripts` reads a fresh snapshot, shows its state and the diff of added, changed and removed files, and asks for the inline `y`/`n` confirmation. `y` approves exactly the manifest of the snapshot that was shown and reloads the project layer from that same snapshot. If a file changes on disk between showing the snapshot and answering `y`, the reload sees the changed state and publishes nothing; run the command again after the changes. When the setting is off, the project is not IDE-trusted or the project has no scripts, the command explains why and approves nothing.
+`scripts-approve-project` reads a fresh snapshot, shows its state and the diff of added, changed and removed files, and asks for the inline `y`/`n` confirmation. `y` approves exactly the manifest of the snapshot that was shown and reloads the project layer from that same snapshot. If a file changes on disk between showing the snapshot and answering `y`, the reload sees the changed state and publishes nothing; run the command again after the changes. When the setting is off, the project is not IDE-trusted or the project has no scripts, the command explains why and approves nothing.
 
 Project commands are reachable as `project:<name>` and, while their name is unique, by bare name in that project. A project command named like a global command loses the bare name: the global command keeps winning, and the project command stays reachable as `project:<name>`. Project key bindings follow the same rule: the effective table is the global bindings first plus the project bindings, so a project bind on a globally bound sequence becomes a problem in the diagnostics view and global behavior never changes when you enter a repository, while a project bind on a free sequence works in that project's frames only.
 
 ### What invalidates an approval
 
-Editing, adding, renaming or deleting any file in `.ketacs/` invalidates the approval. Ketacs watches the directory, unpublishes the project layer at once and echoes one warning; nothing is ever auto-approved and there is no per-file last-good fallback for project scripts: a compile failure in one file unpublishes the whole project layer and its failures go to the diagnostics view. Re-run `approve-project-scripts` to load the new version.
+Editing, adding, renaming or deleting any file in `.ketacs/` invalidates the approval. Ketacs watches the directory, unpublishes the project layer at once and echoes one warning; nothing is ever auto-approved and there is no per-file last-good fallback for project scripts: a compile failure in one file unpublishes the whole project layer and its failures go to the diagnostics view. Re-run `scripts-approve-project` to load the new version.
 
 ### Revocation
 
-`revoke-project-scripts` removes the approval record, unpublishes the project layer and removes the project's key bindings; the commands and bindings are gone immediately. A project command invocation that is still running when the layer is unpublished is not stopped halfway and runs to completion, because Ketacs does not forcibly stop arbitrary JVM code; `disable-scripts` cancels every running script invocation, and safe mode (`-Dketacs.safeMode=true`) prevents scripts from evaluating at startup.
+`scripts-revoke-project` removes the approval record, unpublishes the project layer and removes the project's key bindings; the commands and bindings are gone immediately. A project command invocation that is still running when the layer is unpublished is not stopped halfway and runs to completion, because Ketacs does not forcibly stop arbitrary JVM code; `scripts-disable` cancels every running script invocation, and safe mode (`-Dketacs.safeMode=true`) prevents scripts from evaluating at startup.
 
-Turning **Allow project scripts** off in the settings also unpublishes the layer of every open project, and keeps the approvals. After you turn it on again, `reload-scripts` loads the approved scripts. A load that is still running when you revoke the approval, turn the setting off or disable the scripts stops before the code of the next script.
+Turning **Allow project scripts** off in the settings also unpublishes the layer of every open project, and keeps the approvals. After you turn it on again, `scripts-reload` loads the approved scripts. A load that is still running when you revoke the approval, turn the setting off or disable the scripts stops before the code of the next script.
 
 ### Trust is local
 
@@ -569,7 +569,7 @@ command("my-tools") {
             line("Explore Ketacs")
             line()
             link("Read the cookbook") { execute("browse-examples") }
-            link("Inspect loaded scripts") { execute("list-scripts") }
+            link("Inspect loaded scripts") { execute("scripts-list") }
             link("Ask for a name") {
                 val name = readString("Name: ", default = "World")
                 message("Hello, $name!")
@@ -847,11 +847,11 @@ cue is the `argument` of the command, as with `execute(name, argument)`. A
 clicked command with an argument is not added to the command history or to a
 macro, because it is about that one cue.
 
-`next-cue` and `previous-cue` move the caret from cue to cue and show what each
-one says. They visit the cues of all your scripts. `follow-cue` does what a
+`cue-next` and `cue-previous` move the caret from cue to cue and show what each
+one says. They visit the cues of all your scripts. `cue-follow` does what a
 click on the cue at the caret does. When there is no such cue, it takes the
 cues on the line of the caret, and it asks which one when there are several.
-`repeat` after `follow-cue` follows the cue where the caret is then.
+`repeat` after `cue-follow` follows the cue where the caret is then.
 
 The hooks `onFileOpened`, `onAfterSave` and `onTextChanged` have `showCues` and
 `documentText` too. This script shows the color in front of every color code,
@@ -916,7 +916,7 @@ names an argument history: M-p and M-n browse earlier answers given
 under the same key, newest first, and every accepted non-blank answer is
 recorded under it; blank answers and cancelled prompts are not recorded.
 Answers are kept per key, at most 50 per key, and a duplicate answer moves
-to the front. The `clear-history` command clears the argument histories too.
+to the front. The `history-clear` command clears the argument histories too.
 
 ```kotlin
 command("insert-author", description = "Insert an author line") {
@@ -1226,7 +1226,7 @@ Run `show-diagnostics` to open **\*Ketacs Diagnostics\***, newest first. Move be
 
 | Symptom | What to check |
 |---|---|
-| Command missing after saving | Check the selected root, its approval, and auto-reload. Use `reload-scripts` when auto-reload is off. Loadable files end in `.kts`; only the root's `init.kts` runs by itself, and other files run when init loads them. |
+| Command missing after saving | Check the selected root, its approval, and auto-reload. Use `scripts-reload` when auto-reload is off. Loadable files end in `.kts`; only the root's `init.kts` runs by itself, and other files run when init loads them. |
 | **Reload failed** and an old command still runs | Open **Ketacs** in the tool-window bar or run `show-diagnostics`. Select the error to open its source and compiler-reported position. Fix the issue and save. A failed edit leaves that file's last working generation active when one exists. |
 | **Loaded without the parts that have errors** | `init.kts` has an error and there is no earlier version to keep, as after an IDE start. Everything in it that has no error works. Ketacs leaves out each top-level statement with an error, and the statements that need it. When the code of `init.kts` throws, what comes after that line is missing too. Select the errors in the **Ketacs** tool window to fix them. |
 | Command name is reserved | The name belongs to a built-in that scripts cannot replace, see [Replacing a built-in](#replacing-a-built-in). Choose another name. |

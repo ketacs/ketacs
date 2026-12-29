@@ -18,16 +18,16 @@ Start with the [authoring guide](authoring.md). A good first hour:
    straight to the IDE view.
    When your query matches IDE actions the view hides, one dim line above
    the list tells you how many match and which key shows them.
-2. **Your first command.** Run `enable-scripts`, approve the script root,
+2. **Your first command.** Run `scripts-enable`, approve the script root,
    then `create-command`. Only the root's `init.kts` runs by itself, the
    generated init explains the model in comments and turns on the features,
    whose folders load with them, so save the file and run the command; edit
    it and run it again without a restart.
 3. **A macro as Kotlin.** Put `use(standardCommands)` in `init.kts` and run
-   `kmacro-start-macro`. Edit a line, watch the Macro tab write the code, make
+   `macro-start`. Edit a line, watch the Macro tab write the code, make
    a text interactive and save the macro with a key. Then select some lines
    and try `apply-to-lines` with the new command.
-4. **What you did before.** M-RET (Alt+Enter) in `command-history` changes,
+4. **What you did before.** M-RET (Alt+Enter) in `history-list` changes,
    saves or binds an earlier command, `explain-last-action` shows the Kotlin for a
    click in the IDE, and `save-last-command` keeps what you tried with
    `eval-expression`.
@@ -45,7 +45,7 @@ Start with the [authoring guide](authoring.md). A good first hour:
    every caret as one undo step. Bind `C-u` to `universal-argument` and
    give a command declared with `acceptsPrefixArgument = true` a number.
 10. **Project scripts.** Put commands in `.ketacs/` of a project and
-   approve them with `approve-project-scripts`.
+   approve them with `scripts-approve-project`.
 11. **The native API.** `ide.read { }` and `ide.writeCommand { }` give a
    command the real IntelliJ objects when the portable API is not enough.
 

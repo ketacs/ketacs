@@ -24,7 +24,7 @@ Start with the [authoring guide](authoring.md). A good first hour:
    whose folders load with them, so save the file and run the command; edit
    it and run it again without a restart.
 3. **A macro as Kotlin.** Put `use(standardCommands)` in `init.kts` and run
-   `kmacro-start-macro`. Edit a line, watch the Macro tab write the code, make
+   `macro-start`. Edit a line, watch the Macro tab write the code, make
    a text interactive and save the macro with a key. Then select some lines
    and try `apply-to-lines` with the new command.
 4. **What you did before.** M-RET (Alt+Enter) in `command-history` changes,

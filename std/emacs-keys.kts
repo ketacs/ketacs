@@ -85,7 +85,7 @@ bind("C-u", "universal-argument", shadow = true)
 bind("C-x z", "repeat", shadow = true)
 
 // Recording a macro. C-x e replays it.
-bind("C-x (", "kmacro-start-macro", shadow = true)
-bind("C-x )", "kmacro-end-macro", shadow = true)
-bind("C-x e", "kmacro-end-and-call-macro", shadow = true)
-bind("C-x C-k r", "apply-macro-to-region-lines", shadow = true)
+bind("C-x (", "macro-start", shadow = true)
+bind("C-x )", "macro-end", shadow = true)
+bind("C-x e", "macro-call", shadow = true)
+bind("C-x C-k r", "macro-apply-to-region-lines", shadow = true)

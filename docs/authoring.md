@@ -281,8 +281,8 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `eval-expression` asks for Kotlin code, runs it once as the body of a command and shows the value of the last expression, so `documentText().length` shows the size of the file and `insert("x")` edits it. It needs enabled scripts, and the first use takes longer because it starts the compiler. The compile caches do not keep the code, but the prompt history does. A command that executes it does not wait for it. To keep what you tried, run `save-last-command`, see [Turning an expression into a command](#turning-an-expression-into-a-command).
 - `repeat`, also found as `repeat-last-command`, runs the last command that succeeded again with the same answers. It repeats Ketacs commands and IDE actions run through Ketacs, not typing or other IDE shortcuts.
 - `save-last-command` turns the last command into a Kotlin command and `bind-last-command` gives it a key, see [Repeating, saving and binding earlier commands](#repeating-saving-and-binding-earlier-commands).
-- `kmacro-start-macro`, `kmacro-end-macro`, `kmacro-end-and-call-macro` and `kmacro-name-last-macro` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
-- `apply-to-lines` runs a command on every selected line and `apply-macro-to-region-lines` does that with the last macro, see [Working on every selected line](#working-on-every-selected-line).
+- `macro-start`, `macro-end`, `macro-call` and `macro-name-last` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
+- `apply-to-lines` runs a command on every selected line and `macro-apply-to-region-lines` does that with the last macro, see [Working on every selected line](#working-on-every-selected-line).
 - `explain-last-action` shows the last IDE action and the Kotlin that runs it, see [Explaining the last action](#explaining-the-last-action).
 - `next-cue` and `previous-cue` go to the cues your scripts show in the file and `follow-cue` runs the command of one, see [Cues in the editor](#cues-in-the-editor).
 
@@ -292,7 +292,7 @@ one after a y-or-n question.
 
 ### Recording a macro
 
-Show Ketacs what to do once and get the Kotlin for it. Run `kmacro-start-macro` and do your work. The Macro tab of the Ketacs tool window shows each action as a line of Kotlin while you go:
+Show Ketacs what to do once and get the Kotlin for it. Run `macro-start` and do your work. The Macro tab of the Ketacs tool window shows each action as a line of Kotlin while you go:
 
 ```kotlin
 execute("ide:EditorLineStart")
@@ -302,17 +302,17 @@ execute("ide:EditorDown")
 
 Click the header or focus the Kotlin preview and press t to stop, u to undo the last recorded step, d to remove lines, i to make text interactive, r to replay, a to apply to lines or s to save. Press q to close the tool window. These letters only work in the preview, so while you are in your file the header shows the keys you bound to these commands instead, and you can click the rest. Right-click for the full menu in a narrow window.
 
-You can also run `kmacro-end-macro` to stop. The macro stays until you record the next one or close the project:
+You can also run `macro-end` to stop. The macro stays until you record the next one or close the project:
 
 | Button | What it does |
 |---|---|
-| Stop | Ends the recording, as `kmacro-end-macro`. |
+| Stop | Ends the recording, as `macro-end`. |
 | Undo Last | Takes the last action out of the macro. The text in the editor stays as it is. |
 | Remove | Takes the selected lines out of the macro, or the line with the caret. |
-| Replay | Does the macro again at the caret of the editor, as `kmacro-end-and-call-macro`. One Undo takes the whole replay back. |
-| Apply to Lines | Does the macro on every selected line of the editor, as `apply-macro-to-region-lines`. |
+| Replay | Does the macro again at the caret of the editor, as `macro-call`. One Undo takes the whole replay back. |
+| Apply to Lines | Does the macro on every selected line of the editor, as `macro-apply-to-region-lines`. |
 | Make Interactive | Asks for a text each time instead of repeating it. |
-| Save as Command | Writes the macro as a Kotlin command, as `kmacro-name-last-macro`. |
+| Save as Command | Writes the macro as a Kotlin command, as `macro-name-last`. |
 
 To make a macro interactive, select the text that should differ, such as `private` in `type("private ")`, press **Make Interactive** and give the input a name, such as `Modifier`:
 
@@ -350,7 +350,7 @@ command("list-item", description = "Make the line an item of a list") {
 
 The list shows your commands and those of the standard library. For an IDE action, type its ID, such as `ide:EditorToggleCase`. A command that asks for input does so on the first line and gets the same answers on the others, but a yes or no question is asked on every line. Lines without text are left out. One Undo takes everything back. When the command fails, it stops there and the message names the line.
 
-`apply-macro-to-region-lines`, or **Apply to Lines** in the Macro tab, does the last macro on every selected line. The macro starts at the beginning of each line, so it does not have to move to the next one itself.
+`macro-apply-to-region-lines`, or **Apply to Lines** in the Macro tab, does the last macro on every selected line. The macro starts at the beginning of each line, so it does not have to move to the next one itself.
 
 ### Repeating, saving and binding earlier commands
 
@@ -417,9 +417,9 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | `help-with-tutorial` | C-h t |
 | `describe-key`, `describe-option`, `where-is`, `apropos-command`, `describe-mode` | C-h k, C-h v, C-h w, C-h a, C-h m |
 | `universal-argument`, `repeat` | C-u, C-x z |
-| `kmacro-start-macro`, `kmacro-end-macro` | C-x (, C-x ) |
-| `kmacro-end-and-call-macro` | C-x e |
-| `apply-macro-to-region-lines` | C-x C-k r |
+| `macro-start`, `macro-end` | C-x (, C-x ) |
+| `macro-call` | C-x e |
+| `macro-apply-to-region-lines` | C-x C-k r |
 | `next-cue`, `previous-cue`, `follow-cue` | M-g n, M-g p, M-g RET |
 | `eval-expression` | M-: |
 

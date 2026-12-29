@@ -58,8 +58,8 @@ command("imenu", description = "Jump to a declaration in this file") {
 }
 
 // Color every match of a regular expression in this file until
-// unhighlight-regexp, like Emacs highlight-regexp. A new one replaces it.
-command("highlight-regexp", description = "Color every match of a regular expression") {
+// unhighlight-regexp, like Emacs highlight-regexp. A new one replaces the old.
+command("highlight-add", description = "Color every match of a regular expression") {
     if (!hasEditor) {
         message("No editor")
         return@command
@@ -69,7 +69,7 @@ command("highlight-regexp", description = "Color every match of a regular expres
         validate = { input ->
             if (runCatching { Regex(input) }.isSuccess) null else "Not a regular expression"
         },
-        history = "highlight-regexp",
+        history = "highlight",
     )
     val matches = Regex(pattern, RegexOption.MULTILINE).findAll(documentText())
         .filter { it.value.isNotEmpty() }
@@ -77,13 +77,13 @@ command("highlight-regexp", description = "Color every match of a regular expres
         .map { TextSpan(it.range.first, it.range.last + 1) }
         .map { EditorCue.Highlight(it, tooltip = "Matches $pattern") }
         .toList()
-    showCues("highlight-regexp", matches)
+    showCues("highlight", matches)
     message(if (matches.size == 1) "1 match" else "${matches.size} matches")
 }
 
-// Remove the colors of highlight-regexp, like Emacs unhighlight-regexp.
-command("unhighlight-regexp", description = "Remove the colors of highlight-regexp") {
-    if (hasEditor) showCues("highlight-regexp", emptyList()) else message("No editor")
+// Remove the colors of highlight-add, like Emacs unhighlight-regexp.
+command("unhighlight-regexp", description = "Remove the colors of highlight-add") {
+    if (hasEditor) showCues("highlight", emptyList()) else message("No editor")
 }
 
 // Replace every match of a regular expression in the selection, or from the

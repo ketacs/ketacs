@@ -28,9 +28,9 @@ bind("M-s o", "occur", shadow = true)
 bind("M-g i", "imenu", shadow = true)
 bind("M-s h r", "highlight-regexp", shadow = true)
 bind("M-s h u", "unhighlight-regexp", shadow = true)
-bind("M-g n", "next-cue", shadow = true)
-bind("M-g p", "previous-cue", shadow = true)
-bind("M-g RET", "follow-cue", shadow = true)
+bind("M-g n", "cue-next", shadow = true)
+bind("M-g p", "cue-previous", shadow = true)
+bind("M-g RET", "cue-follow", shadow = true)
 
 // Editing.
 bind("C-x u", "undo", shadow = true)

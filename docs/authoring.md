@@ -284,7 +284,7 @@ With `use(standardCommands)` on, these interactive built-ins join the palette to
 - `macro-start`, `macro-end`, `macro-call` and `macro-name-last` record what you do, replay it and save it as a new command, see [Recording a macro](#recording-a-macro).
 - `apply-to-lines` runs a command on every selected line and `macro-apply-to-region-lines` does that with the last macro, see [Working on every selected line](#working-on-every-selected-line).
 - `explain-last-action` shows the last IDE action and the Kotlin that runs it, see [Explaining the last action](#explaining-the-last-action).
-- `next-cue` and `previous-cue` go to the cues your scripts show in the file and `follow-cue` runs the command of one, see [Cues in the editor](#cues-in-the-editor).
+- `cue-next` and `cue-previous` go to the cues your scripts show in the file and `cue-follow` runs the command of one, see [Cues in the editor](#cues-in-the-editor).
 
 `find-file` comes from the standard library as a script command instead of a
 built-in: it reads a path, opens the file when it exists and creates a missing
@@ -420,7 +420,7 @@ The prompt below it lists what you can do next. **Copy** copies the Kotlin, **Cr
 | `macro-start`, `macro-end` | C-x (, C-x ) |
 | `macro-call` | C-x e |
 | `macro-apply-to-region-lines` | C-x C-k r |
-| `next-cue`, `previous-cue`, `follow-cue` | M-g n, M-g p, M-g RET |
+| `cue-next`, `cue-previous`, `cue-follow` | M-g n, M-g p, M-g RET |
 | `eval-expression` | M-: |
 
 The keys that move the caret run the IDE's own actions, so C-n and C-p also move through a completion list. They work in editors. In a tree, a list or a search field the IDE keeps its own meaning of the key.
@@ -763,11 +763,11 @@ cue is the `argument` of the command, as with `execute(name, argument)`. A
 clicked command with an argument is not added to the command history or to a
 macro, because it is about that one cue.
 
-`next-cue` and `previous-cue` move the caret from cue to cue and show what each
-one says. They visit the cues of all your scripts. `follow-cue` does what a
+`cue-next` and `cue-previous` move the caret from cue to cue and show what each
+one says. They visit the cues of all your scripts. `cue-follow` does what a
 click on the cue at the caret does. When there is no such cue, it takes the
 cues on the line of the caret, and it asks which one when there are several.
-`repeat` after `follow-cue` follows the cue where the caret is then.
+`repeat` after `cue-follow` follows the cue where the caret is then.
 
 The hooks `onFileOpened`, `onAfterSave` and `onTextChanged` have `showCues` and
 `documentText` too. This script shows the color in front of every color code,

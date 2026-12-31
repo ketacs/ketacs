@@ -9,6 +9,14 @@ files that load when you save them, without a restart.
 [Install Ketacs](install.md){ .md-button .md-button--primary }
 [Write a command](authoring.md#quickstart){ .md-button }
 
+## Your first minute
+
+[![Watch the video on YouTube: make your IDE your own, the first minute with Ketacs](assets/first-minute.jpg)](https://youtu.be/f44vGZn1zNg)
+
+Run a first command, set up Ketacs with `open-init` and write a command with a
+key of its own. You don't need to know Emacs, and its keys are there if you
+want them.
+
 ## Show it once, keep the command
 
 [![Watch the video on YouTube: record a macro, keep it as a Kotlin command](assets/macro-to-command.jpg)](https://youtu.be/tqh7DB5zQZY)

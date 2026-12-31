@@ -53,7 +53,7 @@ insertion is one undo step.
 | run code when a file opens, is saved or changes on disk | [Hooks](authoring.md#hooks) |
 | keep commands with a project | [Project scripts](authoring.md#project-scripts) |
 | fix a script that does not load | [Troubleshooting](authoring.md#troubleshooting) |
-| test the beta or report a problem | [Ketacs 0.5 beta](beta.md) |
+| test the beta or report a problem | [Ketacs beta](beta.md) |
 
 Inside the IDE, run `tutorial-start` for a guided tour. Run `browse-examples` for a [Kotlin cookbook](authoring.md#browse-examples), including how to [build an interactive buffer](authoring.md#interactive-editor-buffers).
 
